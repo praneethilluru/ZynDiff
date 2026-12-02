@@ -1,12 +1,12 @@
 # ZynDiff
 
-[![License: MIT](https://img.shields.io/github/license/praneethilluru/ZynDiff)](LICENSE) [![Website](https://img.shields.io/badge/web-zyndiff.dev-10B981)](https://zyndiff.dev) [![MCP](https://img.shields.io/badge/MCP-stdio%20server-10B981)](https://zyndiff.dev/reference/mcp-tools/)
+[![License: MIT](https://img.shields.io/github/license/praneethilluru/ZynDiff)](LICENSE) [![Live Site](https://img.shields.io/badge/web-zyndiff.vercel.app-10B981)](https://zyndiff.vercel.app) [![Live Demo](https://img.shields.io/badge/demo-interactive%20workbench-10B981)](https://zyndiff.vercel.app/demo/) [![MCP](https://img.shields.io/badge/MCP-stdio%20server-10B981)](https://zyndiff.vercel.app/reference/mcp-tools/)
 
 **Review AI-generated diffs before they ship.**
 
 ZynDiff is a local-first Git diff review workbench and native `stdio` MCP server with deterministic risk scoring. It opens your local `git diff` changes in a PR-style browser workspace on `127.0.0.1`, lets you leave inline comments and `Ctrl+G` suggested edits, triages risk with zero AI API calls, and returns structured Markdown feedback straight to your coding agent.
 
-[Live Interactive Demo](https://zyndiff.dev/demo/) · [Documentation](https://zyndiff.dev/getting-started/installation/) · [CLI Reference](https://zyndiff.dev/reference/cli/) · [Report a Security Issue](SECURITY.md)
+[Live Website](https://zyndiff.vercel.app) · [Interactive Live Demo](https://zyndiff.vercel.app/demo/) · [Documentation](https://zyndiff.vercel.app/getting-started/installation/) · [CLI Reference](https://zyndiff.vercel.app/reference/cli/) · [Report a Security Issue](SECURITY.md)
 
 ---
 
@@ -94,7 +94,7 @@ zyndiff mcp serve              # Run the native stdio MCP server
 | `zyndiff update` | Download, verify SHA-256, and update the binary (`--check` to inspect) |
 | `zyndiff doctor` | Diagnose agent plugin installs and configuration (`--fix` to repair) |
 
-Full flag reference: [CLI Reference](https://zyndiff.dev/reference/cli/) or `zyndiff --help`.
+Full flag reference: [CLI Reference](https://zyndiff.vercel.app/reference/cli/) or `zyndiff --help`.
 
 <details>
 <summary>Keyboard shortcuts</summary>
@@ -201,6 +201,8 @@ Press `?` in the UI for this list at any time; it is generated from the same key
 ---
 
 ## Website & Interactive Live Demo (`web/`)
+
+Live deployment: **[https://zyndiff.vercel.app](https://zyndiff.vercel.app)** · Interactive Workbench: **[https://zyndiff.vercel.app/demo/](https://zyndiff.vercel.app/demo/)**
 
 The static marketing site, `/demo` interactive diff-review workbench, and Starlight documentation live in `web/` and build to static HTML/JS/CSS (`web/dist`) ready for **Vercel** or **Cloudflare Pages**:
 
