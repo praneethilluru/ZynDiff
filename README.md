@@ -1,90 +1,100 @@
 # ZynDiff
 
-[![License: MIT](https://img.shields.io/github/license/praneethilluru/zyndiff)](LICENSE) [![Website](https://img.shields.io/badge/web-zyndiff.dev-10B981)](https://zyndiff.dev)
+[![License: MIT](https://img.shields.io/github/license/praneethilluru/ZynDiff)](LICENSE) [![Website](https://img.shields.io/badge/web-zyndiff.dev-10B981)](https://zyndiff.dev) [![MCP](https://img.shields.io/badge/MCP-stdio%20server-10B981)](https://zyndiff.dev/reference/mcp-tools/)
 
-Local-first Git diff review workbench and stdio MCP server with deterministic risk scoring. ZynDiff opens your local `git diff` changes in a PR-style browser workspace, lets you leave inline comments and suggested edits, and exports structured feedback straight back to your coding agent via CLI or stdio MCP. No account, no forge, no hosted AI — served locally on `127.0.0.1`.
+**Review AI-generated diffs before they ship.**
 
-[Live Demo & Docs](https://zyndiff.dev) | [Contributing](CONTRIBUTING.md) | [Report a security issue](SECURITY.md)
+ZynDiff is a local-first Git diff review workbench and native `stdio` MCP server with deterministic risk scoring. It opens your local `git diff` changes in a PR-style browser workspace on `127.0.0.1`, lets you leave inline comments and `Ctrl+G` suggested edits, triages risk with zero AI API calls, and returns structured Markdown feedback straight to your coding agent.
 
-## Why I built this
+[Live Interactive Demo](https://zyndiff.dev/demo/) · [Documentation](https://zyndiff.dev/getting-started/installation/) · [CLI Reference](https://zyndiff.dev/reference/cli/) · [Report a Security Issue](SECURITY.md)
 
-Agents write code faster than developers can review it, and the terminal is a poor environment for reading multi-file diffs. Pushing a branch to a remote forge just to leave three inline comments for a local coding agent is backwards. ZynDiff gives local `git diff` changes the PR review treatment and returns structured Markdown feedback straight to your agent.
+---
 
-## Install
+## Why ZynDiff
 
-You need `git` on your `PATH`. Nothing else: no Node, no checkout.
+Coding agents generate 500-line diffs in seconds, and terminals are a poor place to review them. Pushing a local branch to a remote forge just to leave three review notes for an agent running on your own machine is backwards. ZynDiff brings PR-grade code review to `127.0.0.1` with zero accounts, zero API keys, and zero outbound telemetry.
 
-macOS and Linux:
+## Key Features
+
+- **Unified & Side-by-Side Diff Viewer:** Inspect working tree, `staged`, branch comparisons, commit ranges, single commits (`zyndiff show`), or full directories (`zyndiff browse`) with syntax highlighting and word-level diffs.
+- **Inline Comments & Suggested Edits (`Ctrl+G`):** Click any line number or drag a range, tag notes (`issue`, `nit`, `question`, `praise`), and press `Ctrl+G` to propose exact replacement code blocks. Reviews persist locally in `~/.zyndiff`.
+- **Deterministic Risk Scorecard (`gc`):** Fixed, zero-AI rules score effective diff size, missing test coverage, public API signature changes, dependency updates, git churn hotspots, and leftover markers. Same diff, same score every time.
+- **Native `stdio` MCP Server & `--wait` CLI:** Connect directly to Claude Code, Codex, Cursor, Gemini CLI, VS Code, Windsurf, OpenCode, Zed, or GitHub Copilot CLI via `zyndiff mcp serve`—or block any shell workflow with `zyndiff --wait`.
+- **LSP Code Intelligence:** Go to definition (`gd`), type definition (`gy`), hover docs (`gh`), and references (`gA`) across TypeScript, Python, C#, Go, Rust, Svelte, and Vue.
+- **100% Local `127.0.0.1` Privacy:** Never uploads code, never loads the reviewed repo's `.env`, and requires no external services.
+
+---
+
+## Quick Start
+
+### Run with `bunx` / `npx` (once published)
+
+```sh
+bunx zyndiff
+# or
+npx zyndiff
+```
+
+### Native Binary Installer
+
+**macOS & Linux:**
 
 ```sh
 curl -fsSL https://zyndiff.dev/install | sh
 ```
 
-Windows needs PowerShell 7 (`pwsh`). Windows PowerShell 5.1 won't work, and `winget install --id Microsoft.PowerShell --source winget` gets you `pwsh`:
+**Windows (PowerShell 7+):**
 
 ```powershell
 pwsh -c "irm https://zyndiff.dev/install.ps1 | iex"
 ```
 
-The installer downloads the binary for your OS and arch, checks its SHA-256 against the release's `checksums.txt`, and puts it in `~/.zyndiff/bin`. Then wire zyndiff into your agents:
+Then wire ZynDiff into your installed coding agents:
 
 ```sh
 zyndiff setup
 ```
 
-`setup` finds the agents you have installed (Claude Code, Codex, Cursor, Gemini CLI, VS Code, Windsurf, OpenCode, Zed, GitHub Copilot CLI), shows what it will write, and asks before it writes anything. `zyndiff setup --remove` undoes it. Custom locations, uninstall and building from source are in the [installation guide](https://zyndiff.dev/getting-started/installation/).
-
-## Your first review
+### Run From Source (Requires [Bun](https://bun.sh) + Git)
 
 ```sh
-cd path/to/your/repo
-zyndiff                        # working tree vs HEAD, untracked files included
-zyndiff show                   # the last commit, with its message and author
-zyndiff --wait > feedback.md   # block until you return feedback, then write the prompt
+git clone https://github.com/praneethilluru/ZynDiff.git
+cd ZynDiff
+bun install
+bun run start        # builds client/ and opens http://127.0.0.1:<port>
 ```
 
-zyndiff prints a `http://127.0.0.1:<port>` URL and opens it. With an agent wired up, skip the commands and ask it: `Review my current changes with zyndiff.` Leave comments, choose Return Feedback, and tell the agent to continue. The [quickstart](https://zyndiff.dev/getting-started/quickstart/) walks the whole loop.
+---
 
-## What it does
+## Usage Examples
 
-Review
-- Any comparison: working tree, `staged`, a branch PR-style, a commit range, one commit with `zyndiff show`, or the whole codebase with `zyndiff browse`. Unified or side-by-side. [Reviewing changes](https://zyndiff.dev/guides/reviewing-changes/)
-- Keyboard-first, vim style: `j`/`k` move a line cursor, `]`/`[` jump hunks, `10j` takes a count, `?` lists every key. [Keyboard review](https://zyndiff.dev/guides/keyboard-review/)
+```sh
+zyndiff                        # Review working tree vs HEAD (untracked files included)
+zyndiff staged                 # Review staged changes only
+zyndiff main                   # Compare current branch against main
+zyndiff v1.0..v1.1             # Review a commit range
+zyndiff show                   # Inspect the latest commit with message and author
+zyndiff --wait > feedback.md   # Block until feedback is submitted, print prompt to stdout
+zyndiff mcp serve              # Run the native stdio MCP server
+```
 
-Comment
-- Line, range or whole-file comments, tagged nit, issue, question or praise, with threaded replies. Unsent drafts survive a reload. [Inline comments](https://zyndiff.dev/guides/inline-comments/)
-- Suggested changes: `Ctrl+G` in a comment drops in the lines to edit, and the agent gets the original and suggested text as structured data. [Suggested changes](https://zyndiff.dev/guides/suggested-changes/)
+---
 
-Hand back to the agent
-- Over a local MCP server, the agent reads your feedback, replies in threads, marks comments addressed and asks for a re-review. Only you resolve. [Agent feedback](https://zyndiff.dev/guides/agent-feedback/)
-- No MCP? `zyndiff --wait` works with any agent that can run a shell command: it blocks until you send feedback, then prints the prompt on stdout.
+## CLI Commands
 
-Triage
-- The scorecard (`gc`) bands size, tests, public API, dependencies, hotspots and risk flags from fixed rules. No AI, so the same diff gets the same score every time (boring on purpose). C# is first-class. [Review scorecard](https://zyndiff.dev/guides/review-scorecard/)
-- Review order (`m`) puts dependencies first and each file before its test. Lockfiles and generated files collapse, moved code is linked, and files the agent changed since your last round get a chip.
-
-Navigate
-- `Ctrl+p` jumps to a changed file, `/` searches the file, `g/` searches every changed file. [Searching](https://zyndiff.dev/guides/searching/)
-- Go to definition, hover docs and references (`gd`, `gh`, `gA`) on added and removed lines, once a language server is installed for TypeScript, C#, Python, Go, Rust, Vue or Svelte. [Code navigation](https://zyndiff.dev/guides/code-navigation/)
-
-Reviews live outside the repo in `~/.zyndiff/reviews/<id>/review.json`, and zyndiff never loads the reviewed repo's `.env` or `bunfig.toml`.
-
-## Commands
-
-| command | what it does |
+| Command | Description |
 | --- | --- |
-| `zyndiff [ref]` | review a diff: none, `staged`, `<branch>`, `<ref1>..<ref2>`, `browse [path]` |
-| `zyndiff show [rev]` | review one commit against its first parent (HEAD by default) |
-| `zyndiff --wait [ref] [--json]` | block until feedback, print the prompt (or JSON) on stdout |
-| `zyndiff setup` | wire zyndiff into your coding agents (`--remove` to undo) |
-| `zyndiff update` | download, verify and install the latest release (`--check` to only look) |
-| `zyndiff lsp` | show which language server each language gets, and override it |
-| `zyndiff completion --shell <shell>` | tab completion for bash, zsh, fish or PowerShell |
-| `zyndiff sessions` / `zyndiff cleanup` | list running reviews / stop stale and finished ones |
-| `zyndiff mcp serve` | the stdio MCP server agents launch |
-| `zyndiff doctor` | check agent plugin installs, leftover migrations and the release channel (`--fix` to repair) |
+| `zyndiff [ref]` | Review working tree, `staged`, `<branch>`, `<ref1>..<ref2>`, or `browse [path]` |
+| `zyndiff show [rev]` | Review a single commit against its parent (`HEAD` by default) |
+| `zyndiff --wait [ref] [--json]` | Block until feedback is returned, then print Markdown or JSON to stdout |
+| `zyndiff setup` | Wire ZynDiff MCP/skills into detected coding agents (`--remove` to undo) |
+| `zyndiff mcp serve` | Launch the `stdio` MCP server for coding agents |
+| `zyndiff lsp` | Inspect or override language servers per language |
+| `zyndiff sessions` / `cleanup` | List running review servers or stop stale sessions |
+| `zyndiff update` | Download, verify SHA-256, and update the binary (`--check` to inspect) |
+| `zyndiff doctor` | Diagnose agent plugin installs and configuration (`--fix` to repair) |
 
-Every flag and the `--wait` exit codes are in the [CLI reference](https://zyndiff.dev/reference/cli/). `zyndiff <command> --help` prints the same.
+Full flag reference: [CLI Reference](https://zyndiff.dev/reference/cli/) or `zyndiff --help`.
 
 <details>
 <summary>Keyboard shortcuts</summary>
@@ -184,18 +194,36 @@ Press `?` in the UI for this list at any time; it is generated from the same key
 | `Esc` | Cancel a count or chord, leave the mode, close the overlay |
 | `Ctrl/⌘ + Enter` | Save the open comment |
 
-The cursor is the highlighted row. Collapsed, binary and not-yet-loaded large files have no lines to rest on, so `j` and `k` skip them and `J` and `K` park on the file header.
-
-Keys that changed: `j` / `k` used to step files (now `J` / `K`), the scorecard moved from `g` to `gc`, feedback preview from `c` to `P`, and what's new from `n` to `gw`.
-
 <!-- keymap:end -->
 
 </details>
 
-## Upgrading from diffle
+---
 
-The first `zyndiff` run moves an old diffle install over in one pass (reviews, install dir, PATH, agent plugins, MCP configs, prefs). The [migration guide](https://zyndiff.dev/guides/migrating-from-diffle/) covers what moves and how to retry.
+## Website & Interactive Live Demo (`web/`)
 
-## Releases
+The static marketing site, `/demo` interactive diff-review workbench, and Starlight documentation live in `web/` and build to static HTML/JS/CSS (`web/dist`) ready for **Vercel** or **Cloudflare Pages**:
 
-See [CHANGELOG.md](CHANGELOG.md). zyndiff is [MIT licensed](LICENSE).
+```sh
+cd web
+npm install
+npm run build   # outputs static site to web/dist
+npm run preview
+```
+
+[vercel.json](vercel.json) is preconfigured at the repository root so deploying on Vercel works out-of-the-box with Root Directory `./`.
+
+---
+
+## Architecture
+
+- `src/` — Core CLI, `git diff` parser, deterministic Risk Scorecard engine, prompt compiler, LSP bridge, local HTTP server, and `stdio` MCP server.
+- `client/` — Svelte 5 + Vite + Shiki diff-review UI embedded in the local CLI workbench.
+- `web/` — Astro + Starlight product site, interactive client-side `/demo` workbench, and documentation.
+- `plugins/` & `integrations/` — Agent integrations for Claude Code and Codex.
+
+---
+
+## License
+
+MIT © 2026 [Praneeth Reddy Illuru](https://github.com/praneethilluru) — see [LICENSE](LICENSE).
