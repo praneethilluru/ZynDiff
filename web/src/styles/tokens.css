@@ -1,0 +1,70 @@
+/* ZynDiff obsidian + emerald semantic tokens — mirrored from client/src/styles/tokens.css
+   so the product site, live demo workbench, and docs read as one unified system.
+   dark (#0A0A0C) is the default; light applies on an explicit data-theme or OS preference. */
+
+:root,
+:root[data-theme="dark"] {
+  --bg: #0a0a0c;
+  --surface: #111216;
+  --surface-2: #171920;
+  --border: #1e2028;
+  --divider: #181a22;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --dim: #64748b;
+  --accent: #10b981;
+  --accent-hover: #34d399;
+  --focus: #10b981;
+  --on-accent: #04130d;
+
+  --add-bg: rgba(16, 185, 129, 0.09);
+  --add-gutter: #102a21;
+  --add-text: #34d399;
+  --add-inline: rgba(16, 185, 129, 0.24);
+  --del-bg: rgba(244, 63, 94, 0.09);
+  --del-gutter: #2d141b;
+  --del-text: #fb7185;
+  --del-inline: rgba(244, 63, 94, 0.24);
+  --mod-badge-bg: rgba(245, 158, 11, 0.14);
+  --mod-badge-text: #fbbf24;
+  --ren-badge-bg: rgba(16, 185, 129, 0.12);
+  --ren-badge-text: #34d399;
+}
+
+:root[data-theme="light"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --divider: #e2e8f0;
+  --text: #0f172a;
+  --muted: #475569;
+  --dim: #64748b;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --focus: #059669;
+  --on-accent: #ffffff;
+
+  --add-bg: #ecfdf5;
+  --add-gutter: #d1fae5;
+  --add-text: #047857;
+  --add-inline: #a7f3d0;
+  --del-bg: #fff1f2;
+  --del-gutter: #ffe4e6;
+  --del-text: #be123c;
+  --del-inline: #fecdd3;
+  --mod-badge-bg: #fef3c7;
+  --mod-badge-text: #b45309;
+  --ren-badge-bg: #ecfdf5;
+  --ren-badge-text: #047857;
+}
+
+:root {
+  --ff-serif: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ff-sans: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ff-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace;
+  --radius: 7px;
+
+  --maxw: 1140px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}

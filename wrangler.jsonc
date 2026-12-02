@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers / Pages static-assets deploy for the zyndiff.dev site.
+  // Build command: cd web && npm install && npm run build -> web/dist
+  "name": "zyndiff",
+  "compatibility_date": "2026-09-01",
+  "assets": { "directory": "./web/dist" },
+  "routes": [
+    { "pattern": "zyndiff.dev", "custom_domain": true }
+  ]
+}

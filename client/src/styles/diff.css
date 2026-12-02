@@ -1,0 +1,305 @@
+/* diff canvas details that live outside utility classes: word-diff marks injected into
+   highlighted html, a compact D5 syntax theme, and the code cell's whitespace. */
+
+.code-inner {
+  white-space: pre;
+}
+.wrap .code-inner {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* unified diff table */
+.diff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ff-mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.diff-table .lineno {
+  user-select: none;
+  text-align: right;
+  vertical-align: top;
+  padding: 0 8px;
+  width: 1%;
+  white-space: nowrap;
+  color: var(--dim);
+  border-right: 1px solid var(--divider);
+}
+.diff-table .code {
+  vertical-align: top;
+  padding: 0 12px 0 4px;
+  color: var(--text);
+}
+.diff-table .sign {
+  user-select: none;
+  color: var(--dim);
+  padding-right: 4px;
+}
+.row-addition {
+  background: var(--add-bg);
+}
+.row-addition .lineno {
+  background: var(--add-gutter);
+  color: var(--add-text);
+}
+.row-deletion {
+  background: var(--del-bg);
+}
+.row-deletion .lineno {
+  background: var(--del-gutter);
+  color: var(--del-text);
+}
+.hunk-header td {
+  user-select: none;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--dim);
+  background: var(--surface-2);
+  border-top: 1px solid var(--divider);
+  border-bottom: 1px solid var(--divider);
+}
+
+/* comment layer: bubble gutter, range highlights, comment rows */
+.diff-table .bubble-gutter {
+  width: 1%;
+  padding: 0 2px;
+  vertical-align: top;
+  text-align: center;
+}
+.bubble-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 4px;
+  color: var(--accent);
+  background: var(--surface-2);
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+.diff-row:hover .bubble-btn,
+.bubble-btn:focus-visible {
+  opacity: 1;
+}
+.lineno.sel {
+  cursor: pointer;
+}
+.range-selected .code,
+.range-selected .lineno {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.in-range .code {
+  box-shadow: inset 3px 0 0 var(--focus);
+}
+.comment-row td {
+  background: var(--surface);
+}
+.comment-row .comment-cell {
+  padding: 4px 12px 8px;
+}
+/* the file's scroller is the query container, so a thread never outgrows the visible pane */
+.diff-scroll {
+  container-type: inline-size;
+}
+/* unified: pin the comment box to the left of the horizontal scroll so a wide (unwrapped)
+   diff table never drags the editor/thread off-screen with it, and cap it to the visible
+   pane (less the cell's 12px insets) so its right edge and controls stay on screen. split
+   overrides this below — there the box must stay inside its own side. */
+.comment-box {
+  position: sticky;
+  left: 12px;
+  width: min(46rem, 100%, 100cqw - 24px);
+  box-sizing: border-box;
+}
+body.selecting {
+  user-select: none;
+  cursor: ns-resize;
+}
+
+.code-addition {
+  background: var(--add-bg);
+}
+.code-deletion {
+  background: var(--del-bg);
+}
+.code-empty,
+.split-line.row-empty {
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+}
+
+/* rendered markdown preview */
+.markdown-body {
+  color: var(--text);
+  line-height: 1.6;
+  max-width: 46rem;
+}
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+  font-family: var(--ff-serif);
+  letter-spacing: -0.02em;
+  margin: 1em 0 0.4em;
+}
+.markdown-body h1 {
+  font-size: 1.6em;
+}
+.markdown-body h2 {
+  font-size: 1.3em;
+}
+.markdown-body h3 {
+  font-size: 1.1em;
+}
+.markdown-body p,
+.markdown-body ul,
+.markdown-body ol,
+.markdown-body blockquote {
+  margin: 0.6em 0;
+}
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.4em;
+}
+/* tailwind's preflight strips list markers from ul/ol, which li would otherwise inherit */
+.markdown-body ul {
+  list-style: disc;
+}
+.markdown-body ol {
+  list-style: decimal;
+}
+.markdown-body a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.markdown-body code {
+  font-family: var(--ff-mono);
+  font-size: 0.9em;
+  background: var(--surface-2);
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+.markdown-body pre {
+  background: var(--surface-2);
+  padding: 0.8em;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+}
+.markdown-body blockquote {
+  border-left: 2px solid var(--border);
+  padding-left: 0.8em;
+  color: var(--muted);
+}
+.markdown-body img {
+  max-width: 100%;
+}
+.markdown-body table {
+  border-collapse: collapse;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.3em 0.6em;
+}
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--divider);
+  margin: 1em 0;
+}
+
+/* compact variant for comments, replies and agent updates: body-sized, no outer margins */
+.markdown-compact {
+  line-height: inherit;
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+.markdown-compact > :first-child {
+  margin-top: 0;
+}
+.markdown-compact > :last-child {
+  margin-bottom: 0;
+}
+.markdown-compact p,
+.markdown-compact ul,
+.markdown-compact ol,
+.markdown-compact blockquote,
+.markdown-compact pre {
+  margin: 0.4em 0;
+}
+.markdown-compact h1,
+.markdown-compact h2,
+.markdown-compact h3 {
+  font-size: 1.05em;
+  margin: 0.6em 0 0.3em;
+}
+
+/* review status colors */
+.status-awaiting_human {
+  color: var(--accent);
+}
+.status-feedback_ready {
+  color: var(--mod-badge-text);
+}
+.status-approved {
+  color: var(--add-text);
+}
+.status-cancelled {
+  color: var(--muted);
+}
+
+/* intra-line word-change marks (markRange wraps the changed range) */
+.wd {
+  border-radius: 3px;
+  /* <mark> defaults to black text; keep the row or syntax-token color instead */
+  color: inherit;
+}
+.wd-addition {
+  background: var(--add-inline);
+}
+.wd-deletion {
+  background: var(--del-inline);
+}
+
+/* syntax palette — obsidian-tuned emerald, amber, rose & slate */
+:root,
+:root[data-theme="dark"] {
+  --syn-keyword: #fb7185;
+  --syn-string: #34d399;
+  --syn-number: #fbbf24;
+  --syn-comment: #64748b;
+  --syn-func: #6ee7b7;
+  --syn-attr: #cbd5e1;
+  --syn-type: #fcd34d;
+  --syn-tag: #fda4af;
+  --syn-meta: #94a3b8;
+}
+:root[data-theme="light"] {
+  --syn-keyword: #be123c;
+  --syn-string: #047857;
+  --syn-number: #b45309;
+  --syn-comment: #64748b;
+  --syn-func: #059669;
+  --syn-attr: #334155;
+  --syn-type: #92400e;
+  --syn-tag: #e11d48;
+  --syn-meta: #475569;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --syn-keyword: #be123c;
+    --syn-string: #047857;
+    --syn-number: #b45309;
+    --syn-comment: #64748b;
+    --syn-func: #059669;
+    --syn-attr: #334155;
+    --syn-type: #92400e;
+    --syn-tag: #e11d48;
+    --syn-meta: #475569;
+  }
+}

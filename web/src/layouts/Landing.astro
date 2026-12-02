@@ -1,0 +1,747 @@
+---
+import "../styles/tokens.css";
+import Mark from "../components/Mark.astro";
+import { PRODUCT } from "../../../src/core/product";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "ZynDiff — Local-First Git Diff & MCP Review Engine",
+  description = "Review AI-generated diffs before they ship. Open local git diff changes in a PR-style browser workspace, add inline comments and suggested edits, and export structured feedback via CLI or stdio MCP.",
+} = Astro.props;
+
+const repo = PRODUCT.repository;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "ZynDiff",
+  description,
+  url: canonical,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "macOS, Linux, Windows",
+  license: "https://opensource.org/licenses/MIT",
+  codeRepository: repo,
+  author: {
+    "@type": "Person",
+    name: "Praneeth Reddy Illuru",
+    url: "https://github.com/praneethilluru",
+  },
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content="ZynDiff" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <meta name="theme-color" content="#0A0A0C" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem("starlight-theme");
+          if (t !== "light" && t !== "dark") {
+            t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          }
+          document.documentElement.dataset.theme = t;
+
+          var nav = performance && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+          var navType = nav && nav.type ? nav.type : "navigate";
+          var isBackForward = navType === "back_forward";
+          var isInternalNav =
+            navType === "navigate" &&
+            typeof document.referrer === "string" &&
+            document.referrer.indexOf(location.origin + "/") === 0;
+          var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          if (reduce || isBackForward || isInternalNav) {
+            document.documentElement.dataset.skipLoader = "1";
+            document.documentElement.classList.add("is-ready");
+          } else {
+            document.documentElement.classList.add("is-loading");
+          }
+        } catch (e) {
+          document.documentElement.dataset.theme = "dark";
+          document.documentElement.dataset.skipLoader = "1";
+          document.documentElement.classList.add("is-ready");
+        }
+      })();
+    </script>
+    <noscript>
+      <style>
+        #zyndiff-loader { display: none !important; }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <!-- Initial Opening Loader -->
+    <div id="zyndiff-loader" class="loader-screen" role="status" aria-label="Loading ZynDiff">
+      <div class="loader-glow" aria-hidden="true"></div>
+      <div class="loader-card">
+        <div class="loader-brand">
+          <svg class="loader-mark" width="38" height="38" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="24" height="24" rx="6.5" stroke="currentColor" stroke-width="2"></rect>
+            <rect class="l-line" x="8.5" y="9" width="11" height="2.75" rx="1.375" fill="currentColor" fill-opacity="0.55"></rect>
+            <rect class="l-band" x="7" y="13.75" width="18" height="4.5" rx="2.25" fill="var(--accent)"></rect>
+            <rect class="l-line l-late" x="8.5" y="20.25" width="7.5" height="2.75" rx="1.375" fill="currentColor" fill-opacity="0.55"></rect>
+          </svg>
+          <span class="loader-wordmark">zyndiff</span>
+        </div>
+        <div class="loader-track" aria-hidden="true">
+          <div class="loader-bar"></div>
+        </div>
+        <div class="loader-meta">
+          <span class="loader-dot" aria-hidden="true"></span>
+          <span class="loader-status" data-loader-status>initializing local diff engine…</span>
+        </div>
+      </div>
+    </div>
+
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="ZynDiff home">
+          <Mark size={26} animated />
+          <span class="wordmark">zyndiff</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/demo/">Live Demo</a>
+          <a href="/getting-started/installation/">Docs</a>
+          <a href="/reference/cli/">Reference</a>
+          <a href={repo} target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <div class="header-actions">
+          <button
+            id="theme-toggle"
+            class="icon-btn"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle theme"
+          >
+            <svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+            </svg>
+            <svg class="ico-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+            </svg>
+          </button>
+          <a class="btn btn-primary btn-sm" href="/getting-started/installation/">Install</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="ZynDiff home">
+            <Mark size={24} />
+            <span class="wordmark">zyndiff</span>
+          </a>
+          <p class="footer-tag">
+            Review AI-generated diffs locally, add inline comments and suggested edits, and hand
+            structured feedback back to your coding agent.
+          </p>
+        </div>
+
+        <nav class="footer-cols" aria-label="Footer">
+          <div class="footer-col">
+            <h2>Product</h2>
+            <a href="/demo/">Live Demo</a>
+            <a href="/getting-started/installation/">Install</a>
+            <a href="/getting-started/quickstart/">Quickstart</a>
+            <a href="/guides/reviewing-changes/">Reviewing changes</a>
+            <a href="/guides/agent-feedback/">Agent feedback</a>
+          </div>
+          <div class="footer-col">
+            <h2>Reference</h2>
+            <a href="/reference/cli/">CLI</a>
+            <a href="/reference/configuration/">Configuration</a>
+            <a href="/reference/mcp-tools/">MCP tools</a>
+          </div>
+          <div class="footer-col">
+            <h2>Project</h2>
+            <a href={repo} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="/guides/review-scorecard/">Risk scorecard</a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="footer-base">
+        <span>ZynDiff © 2026 • Built by Praneeth Reddy Illuru</span>
+        <span class="footer-base-links">
+          <a href="https://github.com/praneethilluru/ZynDiff" target="_blank" rel="noopener noreferrer">github.com/praneethilluru/ZynDiff</a>
+        </span>
+      </div>
+    </footer>
+
+    <script>
+      // Smooth opening loader dismissal (only runs on initial session open)
+      const loader = document.getElementById("zyndiff-loader");
+      const statusEl = loader?.querySelector<HTMLElement>("[data-loader-status]");
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const skipLoader = document.documentElement.dataset.skipLoader === "1";
+
+      function dismissLoader(immediate = false) {
+        document.documentElement.classList.remove("is-loading");
+        document.documentElement.classList.add("is-ready");
+        if (!loader) return;
+        if (immediate) {
+          loader.remove();
+          return;
+        }
+        loader.classList.add("done");
+        setTimeout(() => loader.remove(), 460);
+      }
+
+      if (reduceMotion || skipLoader || !loader) {
+        dismissLoader(true);
+      } else {
+        const minHoldMs = 560;
+        const maxHoldMs = 1300;
+        const start = performance.now();
+        let dismissed = false;
+
+        const finish = () => {
+          if (dismissed) return;
+          dismissed = true;
+          if (statusEl) statusEl.textContent = "ready";
+          loader.classList.add("ready");
+          setTimeout(() => dismissLoader(false), 160);
+        };
+
+        const scheduleFinish = () => {
+          const elapsed = performance.now() - start;
+          const wait = Math.max(0, minHoldMs - elapsed);
+          setTimeout(finish, wait);
+        };
+
+        if (document.readyState === "complete") {
+          scheduleFinish();
+        } else {
+          window.addEventListener("load", scheduleFinish, { once: true });
+        }
+        setTimeout(finish, maxHoldMs);
+      }
+
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) dismissLoader(true);
+      });
+
+      const toggle = document.getElementById("theme-toggle");
+      toggle?.addEventListener("click", () => {
+        document.documentElement.classList.add("theme-switching");
+        const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem("starlight-theme", next);
+        } catch {}
+        setTimeout(() => document.documentElement.classList.remove("theme-switching"), 320);
+      });
+
+      for (const el of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+        el.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(el.dataset.copy ?? "");
+            el.classList.add("copied");
+            setTimeout(() => el.classList.remove("copied"), 1400);
+          } catch {}
+        });
+      }
+
+      const reveals = document.querySelectorAll<HTMLElement>("[data-reveal], [data-stagger]");
+      if (reduceMotion || !("IntersectionObserver" in window)) {
+        reveals.forEach((el) => el.classList.add("in"));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("in");
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+        );
+        reveals.forEach((el) => io.observe(el));
+      }
+    </script>
+
+    <style is:global>
+      * { box-sizing: border-box; }
+      html {
+        color-scheme: light dark;
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--ff-sans);
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        caret-color: var(--accent);
+        overflow-x: hidden;
+      }
+      html.theme-switching body,
+      html.theme-switching .site-header,
+      html.theme-switching .site-footer,
+      html.theme-switching .frame,
+      html.theme-switching .bento-card,
+      html.theme-switching .wb-shell {
+        transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+      }
+
+      /* ============ OPENING LOADING SCREEN ============ */
+      .loader-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        opacity: 1;
+        transform: scale(1);
+        transition:
+          opacity 0.44s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.44s cubic-bezier(0.16, 1, 0.3, 1),
+          visibility 0.44s;
+      }
+      .loader-screen.done {
+        opacity: 0;
+        transform: scale(1.018);
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .loader-glow {
+        position: absolute;
+        width: min(520px, 90vw);
+        height: 280px;
+        background: radial-gradient(
+          ellipse at center,
+          color-mix(in srgb, var(--accent) 16%, transparent),
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .loader-card {
+        position: relative;
+        width: min(300px, 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+      }
+      .loader-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        color: var(--text);
+      }
+      .loader-mark rect {
+        transform-box: fill-box;
+        transform-origin: 0% 50%;
+      }
+      .loader-mark .l-line {
+        animation: loader-draw 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+      }
+      .loader-mark .l-late {
+        animation-delay: 0.1s;
+      }
+      .loader-mark .l-band {
+        animation: loader-draw 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) 0.16s both;
+      }
+      @keyframes loader-draw {
+        from { transform: scaleX(0); opacity: 0.2; }
+        to { transform: scaleX(1); opacity: 1; }
+      }
+      .loader-wordmark {
+        font-family: var(--ff-mono);
+        font-weight: 600;
+        font-size: 1.35rem;
+        letter-spacing: -0.03em;
+      }
+      .loader-track {
+        width: 100%;
+        height: 2px;
+        background: var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .loader-bar {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+        transform-origin: left center;
+        animation: loader-progress 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .loader-screen.ready .loader-bar {
+        transform: scaleX(1);
+      }
+      @keyframes loader-progress {
+        0% { transform: scaleX(0.06); }
+        65% { transform: scaleX(0.78); }
+        100% { transform: scaleX(1); }
+      }
+      .loader-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: var(--ff-mono);
+        font-size: 0.73rem;
+        color: var(--dim);
+      }
+      .loader-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+        animation: loader-pulse 1.1s ease-in-out infinite;
+      }
+      .loader-screen.ready .loader-status {
+        color: var(--accent);
+      }
+      @keyframes loader-pulse {
+        0%, 100% { opacity: 0.45; transform: scale(0.9); }
+        50% { opacity: 1; transform: scale(1.1); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loader-screen { display: none; }
+      }
+      html[data-skip-loader="1"] .loader-screen {
+        display: none !important;
+      }
+
+      h1, h2, h3 {
+        font-family: var(--ff-sans);
+        letter-spacing: -0.04em;
+        font-weight: 700;
+        line-height: 1.06;
+        margin: 0;
+        text-wrap: balance;
+      }
+      p { margin: 0; }
+      a { color: inherit; text-decoration: none; }
+      code, kbd, samp, pre { font-family: var(--ff-mono); }
+      ::selection {
+        background: color-mix(in srgb, var(--accent) 32%, transparent);
+        color: var(--text);
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+        border-radius: 3px;
+      }
+      * { scrollbar-color: var(--border) transparent; }
+      ::-webkit-scrollbar { width: 11px; height: 11px; }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border: 3px solid var(--bg);
+        border-radius: 8px;
+      }
+      ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+      .skip {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        background: var(--accent);
+        color: var(--on-accent);
+        padding: 0.5rem 0.9rem;
+        border-radius: var(--radius);
+      }
+      .skip:focus { left: 0.75rem; top: 0.75rem; }
+
+      .wrap {
+        max-width: var(--maxw);
+        margin-inline: auto;
+        padding-inline: var(--gutter);
+      }
+      .eyebrow, .pill {
+        font-family: var(--ff-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5ch;
+        font-family: var(--ff-sans);
+        font-weight: 600;
+        font-size: 0.95rem;
+        line-height: 1;
+        padding: 0.72rem 1.15rem;
+        border-radius: var(--radius);
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition:
+          background 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+          color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn:active { transform: translateY(0) scale(0.985); }
+      .btn-sm { padding: 0.5rem 0.85rem; font-size: 0.88rem; }
+      .btn-lg { padding: 0.9rem 1.4rem; font-size: 1rem; }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent) 55%, transparent);
+      }
+      .btn-ghost {
+        border-color: var(--border);
+        color: var(--text);
+        background: transparent;
+      }
+      .btn-ghost:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn svg {
+        width: 1em;
+        height: 1em;
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .btn:hover svg { transform: translateX(2px); }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: color-mix(in srgb, var(--bg) 86%, transparent);
+        backdrop-filter: saturate(1.2) blur(12px);
+        border-bottom: 1px solid var(--divider);
+      }
+      .header-inner {
+        max-width: var(--maxw);
+        margin-inline: auto;
+        padding: 0.7rem var(--gutter);
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        color: var(--text);
+        transition: opacity 0.18s ease;
+      }
+      .brand:hover { opacity: 0.88; }
+      .brand .wordmark {
+        font-family: var(--ff-mono);
+        font-weight: 600;
+        font-size: 1.08rem;
+        letter-spacing: -0.02em;
+      }
+      .site-nav {
+        display: flex;
+        gap: 1.4rem;
+        margin-left: auto;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .site-nav a {
+        position: relative;
+        padding-block: 0.2rem;
+        transition: color 0.18s ease;
+      }
+      .site-nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .site-nav a:hover { color: var(--text); }
+      .site-nav a:hover::after { transform: scaleX(1); }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      }
+      .icon-btn:hover {
+        color: var(--text);
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+      .icon-btn .ico-moon { display: none; }
+      :root[data-theme="light"] .icon-btn .ico-sun { display: none; }
+      :root[data-theme="light"] .icon-btn .ico-moon { display: block; }
+
+      .site-footer {
+        border-top: 1px solid var(--border);
+        margin-top: clamp(4rem, 9vw, 7rem);
+        background: var(--surface);
+      }
+      .footer-inner {
+        max-width: var(--maxw);
+        margin-inline: auto;
+        padding: clamp(2.5rem, 5vw, 3.5rem) var(--gutter) 2rem;
+        display: grid;
+        grid-template-columns: 1.4fr 2fr;
+        gap: clamp(2rem, 5vw, 4rem);
+      }
+      .footer-brand .brand { margin-bottom: 1rem; }
+      .footer-tag {
+        color: var(--muted);
+        max-width: 34ch;
+        font-size: 0.9rem;
+      }
+      .footer-cols {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+      }
+      .footer-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+      .footer-col h2 {
+        font-family: var(--ff-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--dim);
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+      }
+      .footer-col a {
+        color: var(--muted);
+        font-size: 0.9rem;
+        transition: color 0.18s ease, transform 0.18s ease;
+        width: fit-content;
+      }
+      .footer-col a:hover { color: var(--accent); transform: translateX(2px); }
+      .footer-base {
+        max-width: var(--maxw);
+        margin-inline: auto;
+        padding: 1.25rem var(--gutter) 2rem;
+        border-top: 1px solid var(--divider);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--dim);
+        font-size: 0.82rem;
+        font-family: var(--ff-mono);
+      }
+      .footer-base-links a { color: var(--muted); transition: color 0.18s ease; }
+      .footer-base-links a:hover { color: var(--accent); }
+
+      /* ============ SCROLL REVEAL & STAGGER ============ */
+      [data-reveal] {
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: opacity, transform;
+      }
+      [data-reveal].in {
+        opacity: 1;
+        transform: none;
+      }
+      [data-stagger] > * {
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+          opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      [data-stagger].in > * {
+        opacity: 1;
+        transform: none;
+      }
+      [data-stagger].in > *:nth-child(1) { transition-delay: 0.04s; }
+      [data-stagger].in > *:nth-child(2) { transition-delay: 0.10s; }
+      [data-stagger].in > *:nth-child(3) { transition-delay: 0.16s; }
+      [data-stagger].in > *:nth-child(4) { transition-delay: 0.22s; }
+      [data-stagger].in > *:nth-child(5) { transition-delay: 0.28s; }
+      [data-stagger].in > *:nth-child(6) { transition-delay: 0.34s; }
+
+      @media (prefers-reduced-motion: reduce) {
+        [data-reveal],
+        [data-stagger] > * {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .site-nav { display: none; }
+        .footer-inner { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 520px) {
+        .footer-cols { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "zyndiff": {
+      "command": "zyndiff",
+      "args": ["mcp", "serve"]
+    }
+  }
+}

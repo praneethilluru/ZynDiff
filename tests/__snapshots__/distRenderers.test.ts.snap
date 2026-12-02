@@ -1,0 +1,276 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`homebrew formula matches the snapshot 1`] = `
+"class ZynDiff < Formula
+  desc "Local git diff viewer with inline comments and structured agent feedback"
+  homepage "https://zyndiff.dev"
+  license "MIT"
+
+  on_macos do
+    on_arm do
+      url "https://github.com/praneethilluru/ZynDiff/releases/download/v1.2.3/zyndiff-darwin-arm64", using: :nounzip
+      sha256 "4444444444444444444444444444444444444444444444444444444444444444"
+    end
+    on_intel do
+      url "https://github.com/praneethilluru/ZynDiff/releases/download/v1.2.3/zyndiff-darwin-x64", using: :nounzip
+      sha256 "3333333333333333333333333333333333333333333333333333333333333333"
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "https://github.com/praneethilluru/ZynDiff/releases/download/v1.2.3/zyndiff-linux-arm64", using: :nounzip
+      sha256 "2222222222222222222222222222222222222222222222222222222222222222"
+    end
+    on_intel do
+      url "https://github.com/praneethilluru/ZynDiff/releases/download/v1.2.3/zyndiff-linux-x64", using: :nounzip
+      sha256 "1111111111111111111111111111111111111111111111111111111111111111"
+    end
+  end
+
+  def install
+    bin.install Dir["zyndiff-*"].first => "zyndiff"
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/zyndiff --version")
+  end
+end
+"
+`;
+
+exports[`scoop manifest matches the snapshot 1`] = `
+"{
+  "version": "1.2.3",
+  "description": "Local git diff viewer with inline comments and structured agent feedback",
+  "homepage": "https://zyndiff.dev",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/praneethilluru/ZynDiff/releases/download/v1.2.3/zyndiff-windows-x64.exe#/zyndiff.exe",
+      "hash": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "arm64": {
+      "url": "https://github.com/praneethilluru/ZynDiff/releases/download/v1.2.3/zyndiff-windows-arm64.exe#/zyndiff.exe",
+      "hash": "6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  },
+  "bin": "zyndiff.exe",
+  "checkver": {
+    "github": "https://github.com/praneethilluru/ZynDiff"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/praneethilluru/ZynDiff/releases/download/v$version/zyndiff-windows-x64.exe#/zyndiff.exe",
+        "hash": {
+          "url": "https://github.com/praneethilluru/ZynDiff/releases/download/v$version/checksums.txt",
+          "regex": "$sha256\\\\s+zyndiff-windows-x64\\\\.exe"
+        }
+      },
+      "arm64": {
+        "url": "https://github.com/praneethilluru/ZynDiff/releases/download/v$version/zyndiff-windows-arm64.exe#/zyndiff.exe",
+        "hash": {
+          "url": "https://github.com/praneethilluru/ZynDiff/releases/download/v$version/checksums.txt",
+          "regex": "$sha256\\\\s+zyndiff-windows-arm64\\\\.exe"
+        }
+      }
+    }
+  }
+}
+"
+`;
+
+exports[`npm packages renders the main package.json 1`] = `
+"{
+  "name": "zyndiff",
+  "version": "1.2.3",
+  "license": "MIT",
+  "homepage": "https://zyndiff.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/praneethilluru/ZynDiff.git"
+  },
+  "author": "Praneeth Reddy Illuru",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "description": "Local git diff viewer with inline comments and structured agent feedback",
+  "bin": {
+    "zyndiff": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "zyndiff-linux-x64": "1.2.3",
+    "zyndiff-linux-arm64": "1.2.3",
+    "zyndiff-darwin-x64": "1.2.3",
+    "zyndiff-darwin-arm64": "1.2.3",
+    "zyndiff-win32-x64": "1.2.3",
+    "zyndiff-win32-arm64": "1.2.3"
+  }
+}
+"
+`;
+
+exports[`npm packages renders one package.json per platform with os and cpu 1`] = `
+"[
+  {
+    "name": "zyndiff-linux-x64",
+    "version": "1.2.3",
+    "license": "MIT",
+    "homepage": "https://zyndiff.dev",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/praneethilluru/ZynDiff.git"
+    },
+    "author": "Praneeth Reddy Illuru",
+    "publishConfig": {
+      "access": "public",
+      "provenance": true
+    },
+    "description": "zyndiff binary for linux x64",
+    "os": [
+      "linux"
+    ],
+    "cpu": [
+      "x64"
+    ],
+    "files": [
+      "bin"
+    ]
+  },
+  {
+    "name": "zyndiff-linux-arm64",
+    "version": "1.2.3",
+    "license": "MIT",
+    "homepage": "https://zyndiff.dev",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/praneethilluru/ZynDiff.git"
+    },
+    "author": "Praneeth Reddy Illuru",
+    "publishConfig": {
+      "access": "public",
+      "provenance": true
+    },
+    "description": "zyndiff binary for linux arm64",
+    "os": [
+      "linux"
+    ],
+    "cpu": [
+      "arm64"
+    ],
+    "files": [
+      "bin"
+    ]
+  },
+  {
+    "name": "zyndiff-darwin-x64",
+    "version": "1.2.3",
+    "license": "MIT",
+    "homepage": "https://zyndiff.dev",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/praneethilluru/ZynDiff.git"
+    },
+    "author": "Praneeth Reddy Illuru",
+    "publishConfig": {
+      "access": "public",
+      "provenance": true
+    },
+    "description": "zyndiff binary for darwin x64",
+    "os": [
+      "darwin"
+    ],
+    "cpu": [
+      "x64"
+    ],
+    "files": [
+      "bin"
+    ]
+  },
+  {
+    "name": "zyndiff-darwin-arm64",
+    "version": "1.2.3",
+    "license": "MIT",
+    "homepage": "https://zyndiff.dev",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/praneethilluru/ZynDiff.git"
+    },
+    "author": "Praneeth Reddy Illuru",
+    "publishConfig": {
+      "access": "public",
+      "provenance": true
+    },
+    "description": "zyndiff binary for darwin arm64",
+    "os": [
+      "darwin"
+    ],
+    "cpu": [
+      "arm64"
+    ],
+    "files": [
+      "bin"
+    ]
+  },
+  {
+    "name": "zyndiff-win32-x64",
+    "version": "1.2.3",
+    "license": "MIT",
+    "homepage": "https://zyndiff.dev",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/praneethilluru/ZynDiff.git"
+    },
+    "author": "Praneeth Reddy Illuru",
+    "publishConfig": {
+      "access": "public",
+      "provenance": true
+    },
+    "description": "zyndiff binary for win32 x64",
+    "os": [
+      "win32"
+    ],
+    "cpu": [
+      "x64"
+    ],
+    "files": [
+      "bin"
+    ]
+  },
+  {
+    "name": "zyndiff-win32-arm64",
+    "version": "1.2.3",
+    "license": "MIT",
+    "homepage": "https://zyndiff.dev",
+    "repository": {
+      "type": "git",
+      "url": "git+https://github.com/praneethilluru/ZynDiff.git"
+    },
+    "author": "Praneeth Reddy Illuru",
+    "publishConfig": {
+      "access": "public",
+      "provenance": true
+    },
+    "description": "zyndiff binary for win32 arm64",
+    "os": [
+      "win32"
+    ],
+    "cpu": [
+      "arm64"
+    ],
+    "files": [
+      "bin"
+    ]
+  }
+]
+"
+`;

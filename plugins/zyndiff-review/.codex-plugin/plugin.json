@@ -1,0 +1,21 @@
+{
+  "name": "zyndiff-review",
+  "version": "0.1.1",
+  "description": "Review local Git changes in zyndiff and return structured feedback to Codex.",
+  "author": { "name": "Praneeth Reddy Illuru", "url": "https://github.com/praneethilluru" },
+  "homepage": "https://zyndiff.dev",
+  "repository": "https://github.com/praneethilluru/ZynDiff",
+  "keywords": ["code-review", "git", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "ZynDiff Review",
+    "shortDescription": "Review local Git changes with structured feedback.",
+    "longDescription": "Launch zyndiff from Codex, review an explicit Git comparison in the browser, and return structured comments to the agent.",
+    "developerName": "Praneeth Reddy Illuru",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Write"],
+    "websiteURL": "https://zyndiff.dev",
+    "defaultPrompt": ["Review my current changes with zyndiff."]
+  }
+}

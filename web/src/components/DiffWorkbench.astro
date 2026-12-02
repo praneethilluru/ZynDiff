@@ -1,0 +1,1975 @@
+---
+interface Props {
+  standalone?: boolean;
+}
+const { standalone = false } = Astro.props;
+---
+
+<div class:list={["wb-shell", { "wb-standalone": standalone }]} data-workbench>
+  <!-- Top Workbench Toolbar -->
+  <div class="wb-topbar">
+    <div class="wb-branch">
+      <span class="wb-dot" aria-hidden="true"></span>
+      <span class="wb-repo">zyndiff-demo</span>
+      <span class="wb-sep">/</span>
+      <code class="wb-ref">feat/token-guard-v2 → main</code>
+      <span class="wb-badge-demo">LIVE SANDBOX</span>
+    </div>
+
+    <div class="wb-controls">
+      <div class="wb-stats" aria-label="Diff summary">
+        <span class="wb-stat-files">4 files</span>
+        <span class="wb-stat-add">+79</span>
+        <span class="wb-stat-del">−19</span>
+      </div>
+
+      <div class="wb-seg" role="group" aria-label="Diff layout">
+        <button type="button" class="wb-seg-btn active" data-view-mode="unified" aria-pressed="true">Unified</button>
+        <button type="button" class="wb-seg-btn" data-view-mode="split" aria-pressed="false">Split</button>
+      </div>
+
+      <button type="button" class="wb-btn wb-btn-score" data-toggle-scorecard aria-expanded="false">
+        <span class="wb-risk-dot wb-risk-high" aria-hidden="true"></span>
+        Risk Scorecard
+        <span class="wb-score-pill">HIGH</span>
+      </button>
+
+      <button type="button" class="wb-btn wb-btn-primary" data-open-export>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Agent Prompt
+        <span class="wb-comment-count" data-open-count>2</span>
+      </button>
+
+      {!standalone ? (
+        <a class="wb-btn wb-btn-ghost wb-expand-link" href="/demo/" title="Open full-page workbench">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          /demo
+        </a>
+      ) : (
+        <button type="button" class="wb-btn wb-btn-ghost" data-reset-demo title="Reset demo comments">Reset</button>
+      )}
+    </div>
+  </div>
+
+  <!-- Deterministic Risk Scorecard Drawer -->
+  <div class="wb-scorecard" data-scorecard-panel hidden>
+    <div class="wb-scorecard-head">
+      <div>
+        <span class="wb-sc-eyebrow">DETERMINISTIC RULE-BASED SCORECARD · NO AI / NO API CALLS</span>
+        <h3>Same diff, same score — 98 effective lines across 4 files</h3>
+      </div>
+      <button type="button" class="wb-close-sm" data-close-scorecard aria-label="Close scorecard">✕</button>
+    </div>
+    <div class="wb-sc-grid">
+      <div class="wb-sc-row">
+        <span class="wb-band wb-band-low">low</span>
+        <span class="wb-sc-label">Size</span>
+        <span class="wb-sc-why">98 effective lines across 4 files (below 200-line medium threshold)</span>
+      </div>
+      <div class="wb-sc-row">
+        <span class="wb-band wb-band-medium">medium</span>
+        <span class="wb-sc-label">Tests</span>
+        <span class="wb-sc-why"><code>src/api/rateLimiter.ts</code> &amp; <code>worker/risk_scorer.py</code> modified without matching test files</span>
+      </div>
+      <div class="wb-sc-row">
+        <span class="wb-band wb-band-medium">medium</span>
+        <span class="wb-sc-label">Public API</span>
+        <span class="wb-sc-why">1 exported function signature changed in <code>src/core/sessionGuard.ts</code></span>
+      </div>
+      <div class="wb-sc-row">
+        <span class="wb-band wb-band-low">low</span>
+        <span class="wb-sc-label">Dependencies</span>
+        <span class="wb-sc-why">No manifest or lockfile dependency changes</span>
+      </div>
+      <div class="wb-sc-row">
+        <span class="wb-band wb-band-medium">medium</span>
+        <span class="wb-sc-label">Hotspots</span>
+        <span class="wb-sc-why"><code>src/core/sessionGuard.ts</code> touched in 14 recent commits</span>
+      </div>
+      <div class="wb-sc-row">
+        <span class="wb-band wb-band-high">high</span>
+        <span class="wb-sc-label">Flags</span>
+        <span class="wb-sc-why">Sensitive auth path + leftover <code>TODO</code> marker in <code>worker/risk_scorer.py</code></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace: File Rail + Diff Canvas -->
+  <div class="wb-body">
+    <aside class="wb-sidebar" aria-label="Changed files">
+      <div class="wb-sidebar-head">
+        <span>CHANGED FILES</span>
+        <span class="wb-hint-key">click line # to comment</span>
+      </div>
+      <div class="wb-file-list" data-file-list></div>
+
+      <div class="wb-sidebar-foot">
+        <div class="wb-tip-title">Quick workflow</div>
+        <ol class="wb-tip-list">
+          <li>Click any <code>line #</code> to anchor a comment</li>
+          <li>Press <code>Ctrl+G</code> to suggest a code edit</li>
+          <li>Click <strong>Export Agent Prompt</strong> to copy</li>
+        </ol>
+      </div>
+    </aside>
+
+    <div class="wb-canvas" data-diff-canvas></div>
+  </div>
+
+  <!-- Export Agent Prompt Modal -->
+  <div class="wb-modal-backdrop" data-export-modal hidden>
+    <div class="wb-modal" role="dialog" aria-modal="true" aria-labelledby="wb-export-title">
+      <div class="wb-modal-head">
+        <div>
+          <span class="wb-sc-eyebrow">STRUCTURED HANDOFF · CLI &amp; STDIO MCP FORMAT</span>
+          <h3 id="wb-export-title">Export Agent Prompt</h3>
+        </div>
+        <div class="wb-modal-actions">
+          <div class="wb-seg" role="group" aria-label="Export format">
+            <button type="button" class="wb-seg-btn active" data-export-format="markdown">Markdown</button>
+            <button type="button" class="wb-seg-btn" data-export-format="json">JSON</button>
+          </div>
+          <button type="button" class="wb-btn wb-btn-primary" data-copy-prompt>
+            <span data-copy-prompt-label>Copy Prompt</span>
+          </button>
+          <button type="button" class="wb-close-sm" data-close-export aria-label="Close export modal">✕</button>
+        </div>
+      </div>
+
+      <div class="wb-modal-summary">
+        <label class="wb-summary-label" for="wb-reviewer-summary">Optional reviewer summary</label>
+        <input
+          id="wb-reviewer-summary"
+          type="text"
+          class="wb-summary-input"
+          placeholder="e.g. Fix the constant-time check and unsafe eval before merging."
+          data-summary-input
+        />
+      </div>
+
+      <pre class="wb-export-pre" data-export-preview></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface DiffLine {
+    type: "context" | "addition" | "deletion";
+    oldNum: number | null;
+    newNum: number | null;
+    content: string;
+  }
+
+  interface DiffHunk {
+    header: string;
+    lines: DiffLine[];
+  }
+
+  interface DemoFile {
+    path: string;
+    lang: "ts" | "py";
+    status: "modified" | "added";
+    additions: number;
+    deletions: number;
+    flags: Array<{ label: string; tone: "high" | "medium" | "low" }>;
+    hunks: DiffHunk[];
+  }
+
+  type CommentTag = "issue" | "nit" | "question" | "praise";
+
+  interface DemoComment {
+    id: string;
+    file: string;
+    side: "old" | "new";
+    line: number;
+    tag: CommentTag;
+    text: string;
+    suggestion?: {
+      original: string;
+      replacement: string;
+    };
+    resolved: boolean;
+    createdAt: string;
+  }
+
+  const DEMO_FILES: DemoFile[] = [
+    {
+      path: "src/core/sessionGuard.ts",
+      lang: "ts",
+      status: "modified",
+      additions: 24,
+      deletions: 6,
+      flags: [
+        { label: "sensitive", tone: "high" },
+        { label: "hotspot", tone: "medium" },
+      ],
+      hunks: [
+        {
+          header: "@@ -18,12 +18,22 @@ export function verifySessionToken(header: string | null, secret: string)",
+          lines: [
+            { type: "context", oldNum: 18, newNum: 18, content: "import { createHmac, timingSafeEqual } from \"node:crypto\";" },
+            { type: "context", oldNum: 19, newNum: 19, content: "" },
+            { type: "deletion", oldNum: 20, newNum: null, content: "export function verifySessionToken(token: string, secret: string): boolean {" },
+            { type: "deletion", oldNum: 21, newNum: null, content: "  const [payload, sig] = token.split(\".\");" },
+            { type: "deletion", oldNum: 22, newNum: null, content: "  if (!payload || !sig) return false;" },
+            { type: "deletion", oldNum: 23, newNum: null, content: "  const expected = createHmac(\"sha256\", secret).update(payload).digest(\"hex\");" },
+            { type: "deletion", oldNum: 24, newNum: null, content: "  return sig === expected;" },
+            { type: "addition", oldNum: null, newNum: 20, content: "export interface SessionClaims { sub: string; exp: number; scope: string[]; }" },
+            { type: "addition", oldNum: null, newNum: 21, content: "" },
+            { type: "addition", oldNum: null, newNum: 22, content: "export function verifySessionToken(header: string | null, secret: string): SessionClaims | null {" },
+            { type: "addition", oldNum: null, newNum: 23, content: "  const token = header?.replace(/^Bearer\\s+/i, \"\").trim();" },
+            { type: "addition", oldNum: null, newNum: 24, content: "  if (!token) return null;" },
+            { type: "addition", oldNum: null, newNum: 25, content: "  const [payload, sig] = token.split(\".\");" },
+            { type: "addition", oldNum: null, newNum: 26, content: "  if (!payload || !sig) return null;" },
+            { type: "addition", oldNum: null, newNum: 27, content: "  const expected = createHmac(\"sha256\", secret).update(payload).digest();" },
+            { type: "addition", oldNum: null, newNum: 28, content: "  if (!timingSafeEqual(Buffer.from(sig, \"hex\"), expected)) return null;" },
+            { type: "addition", oldNum: null, newNum: 29, content: "  const claims = JSON.parse(Buffer.from(payload, \"base64url\").toString(\"utf8\")) as SessionClaims;" },
+            { type: "addition", oldNum: null, newNum: 30, content: "  if (claims.exp < Date.now() / 1000) return null;" },
+            { type: "addition", oldNum: null, newNum: 31, content: "  return claims;" },
+            { type: "context", oldNum: 25, newNum: 32, content: "}" },
+          ],
+        },
+      ],
+    },
+    {
+      path: "src/api/rateLimiter.ts",
+      lang: "ts",
+      status: "modified",
+      additions: 19,
+      deletions: 4,
+      flags: [{ label: "untested", tone: "medium" }],
+      hunks: [
+        {
+          header: "@@ -42,10 +42,18 @@ export class TokenBucketLimiter {",
+          lines: [
+            { type: "context", oldNum: 42, newNum: 42, content: "  consume(key: string, cost = 1): { allowed: boolean; retryAfterMs: number } {" },
+            { type: "context", oldNum: 43, newNum: 43, content: "    const now = this.clock();" },
+            { type: "deletion", oldNum: 44, newNum: null, content: "    const bucket = this.buckets.get(key) ?? { tokens: this.capacity, lastRefill: now };" },
+            { type: "addition", oldNum: null, newNum: 44, content: "    let bucket = this.buckets.get(key);" },
+            { type: "addition", oldNum: null, newNum: 45, content: "    if (!bucket) {" },
+            { type: "addition", oldNum: null, newNum: 46, content: "      if (this.buckets.size >= this.maxEntries) this.evictOldest();" },
+            { type: "addition", oldNum: null, newNum: 47, content: "      bucket = { tokens: this.capacity, lastRefill: now };" },
+            { type: "addition", oldNum: null, newNum: 48, content: "    }" },
+            { type: "context", oldNum: 45, newNum: 49, content: "    const elapsedSec = Math.max(0, (now - bucket.lastRefill) / 1000);" },
+            { type: "context", oldNum: 46, newNum: 50, content: "    bucket.tokens = Math.min(this.capacity, bucket.tokens + elapsedSec * this.refillPerSec);" },
+            { type: "deletion", oldNum: 47, newNum: null, content: "    bucket.lastRefill = now;" },
+            { type: "addition", oldNum: null, newNum: 51, content: "    if (bucket.tokens < cost) {" },
+            { type: "addition", oldNum: null, newNum: 52, content: "      const deficit = cost - bucket.tokens;" },
+            { type: "addition", oldNum: null, newNum: 53, content: "      return { allowed: false, retryAfterMs: Math.ceil((deficit / this.refillPerSec) * 1000) };" },
+            { type: "addition", oldNum: null, newNum: 54, content: "    }" },
+            { type: "addition", oldNum: null, newNum: 55, content: "    bucket.lastRefill = now;" },
+            { type: "context", oldNum: 48, newNum: 56, content: "    bucket.tokens -= cost;" },
+            { type: "context", oldNum: 49, newNum: 57, content: "    this.buckets.set(key, bucket);" },
+            { type: "context", oldNum: 50, newNum: 58, content: "    return { allowed: true, retryAfterMs: 0 };" },
+            { type: "context", oldNum: 51, newNum: 59, content: "  }" },
+          ],
+        },
+      ],
+    },
+    {
+      path: "worker/risk_scorer.py",
+      lang: "py",
+      status: "modified",
+      additions: 22,
+      deletions: 7,
+      flags: [
+        { label: "leftover TODO", tone: "high" },
+        { label: "untested", tone: "medium" },
+      ],
+      hunks: [
+        {
+          header: "@@ -31,11 +31,19 @@ def score_diff_flags(files: list[dict]) -> dict:",
+          lines: [
+            { type: "context", oldNum: 31, newNum: 31, content: "SENSITIVE_PATTERNS = (\"auth\", \"session\", \"crypto\", \".env\")" },
+            { type: "context", oldNum: 32, newNum: 32, content: "" },
+            { type: "deletion", oldNum: 33, newNum: null, content: "def score_diff_flags(files):" },
+            { type: "deletion", oldNum: 34, newNum: null, content: "    hits = [f[\"path\"] for f in files if \"auth\" in f[\"path\"]]" },
+            { type: "deletion", oldNum: 35, newNum: null, content: "    return {\"band\": \"high\" if hits else \"low\", \"hits\": hits}" },
+            { type: "addition", oldNum: null, newNum: 33, content: "def score_diff_flags(files: list[dict]) -> dict[str, object]:" },
+            { type: "addition", oldNum: null, newNum: 34, content: "    hits: list[str] = []" },
+            { type: "addition", oldNum: null, newNum: 35, content: "    for file_meta in files:" },
+            { type: "addition", oldNum: null, newNum: 36, content: "        path = str(file_meta.get(\"path\", \"\")).lower()" },
+            { type: "addition", oldNum: null, newNum: 37, content: "        if any(pat in path for pat in SENSITIVE_PATTERNS):" },
+            { type: "addition", oldNum: null, newNum: 38, content: "            hits.append(file_meta[\"path\"])" },
+            { type: "addition", oldNum: null, newNum: 39, content: "    # TODO: wire git log churn count for hotspot weighting" },
+            { type: "addition", oldNum: null, newNum: 40, content: "    band = \"high\" if len(hits) >= 2 else (\"medium\" if hits else \"low\")" },
+            { type: "addition", oldNum: null, newNum: 41, content: "    return {\"band\": band, \"hits\": sorted(set(hits))}" },
+          ],
+        },
+      ],
+    },
+    {
+      path: "tests/sessionGuard.test.ts",
+      lang: "ts",
+      status: "modified",
+      additions: 14,
+      deletions: 2,
+      flags: [{ label: "test pair", tone: "low" }],
+      hunks: [
+        {
+          header: "@@ -10,6 +10,15 @@ describe(\"verifySessionToken\", () => {",
+          lines: [
+            { type: "context", oldNum: 10, newNum: 10, content: "  it(\"accepts a valid signed token\", () => {" },
+            { type: "deletion", oldNum: 11, newNum: null, content: "    const ok = verifySessionToken(sign({ sub: \"u_1\" }), SECRET);" },
+            { type: "deletion", oldNum: 12, newNum: null, content: "    expect(ok).toBe(true);" },
+            { type: "addition", oldNum: null, newNum: 11, content: "    const token = sign({ sub: \"u_1\", exp: Math.floor(Date.now() / 1000) + 300, scope: [\"read\"] });" },
+            { type: "addition", oldNum: null, newNum: 12, content: "    const claims = verifySessionToken(`Bearer ${token}`, SECRET);" },
+            { type: "addition", oldNum: null, newNum: 13, content: "    expect(claims?.sub).toBe(\"u_1\");" },
+            { type: "addition", oldNum: null, newNum: 14, content: "  });" },
+            { type: "addition", oldNum: null, newNum: 15, content: "" },
+            { type: "addition", oldNum: null, newNum: 16, content: "  it(\"rejects expired tokens\", () => {" },
+            { type: "addition", oldNum: null, newNum: 17, content: "    const token = sign({ sub: \"u_1\", exp: 1, scope: [] });" },
+            { type: "addition", oldNum: null, newNum: 18, content: "    expect(verifySessionToken(token, SECRET)).toBeNull();" },
+            { type: "context", oldNum: 13, newNum: 19, content: "  });" },
+          ],
+        },
+      ],
+    },
+  ];
+
+  const INITIAL_COMMENTS: DemoComment[] = [
+    {
+      id: "c-1",
+      file: "src/core/sessionGuard.ts",
+      side: "new",
+      line: 28,
+      tag: "issue",
+      text: "timingSafeEqual throws RangeError if the decoded hex buffer length differs from expected (32 bytes) on malformed tokens. Check lengths first.",
+      suggestion: {
+        original: "  if (!timingSafeEqual(Buffer.from(sig, \"hex\"), expected)) return null;",
+        replacement: "  const sigBuf = Buffer.from(sig, \"hex\");\n  if (sigBuf.length !== expected.length || !timingSafeEqual(sigBuf, expected)) return null;",
+      },
+      resolved: false,
+      createdAt: "just now",
+    },
+    {
+      id: "c-2",
+      file: "worker/risk_scorer.py",
+      side: "new",
+      line: 39,
+      tag: "nit",
+      text: "Remove or link this TODO before merging, and add a unit test covering case-insensitive SENSITIVE_PATTERNS matching.",
+      resolved: false,
+      createdAt: "2m ago",
+    },
+  ];
+
+  function escapeHtml(str: string): string {
+    return str
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
+  function highlightSyntax(code: string, lang: "ts" | "py"): string {
+    if (!code) return "&nbsp;";
+    const escaped = escapeHtml(code);
+    const kwGroup =
+      lang === "py"
+        ? "def|return|for|in|if|else|any|list|dict|str|object"
+        : "import|from|export|interface|function|const|let|if|return|new|as|null|true|false";
+    const commentPat = lang === "py" ? "#.*$" : "\\/\\/.*$";
+    const tokenRe = new RegExp(
+      `(${commentPat})|(&quot;[^&]*?&quot;|\`[^\`]*?\`)|\\b(${kwGroup})\\b|\\b(\\d+)\\b`,
+      "gm",
+    );
+    return escaped.replace(tokenRe, (_m, cmt, str, kw, num) => {
+      if (cmt) return `<span class="syn-cmt">${cmt}</span>`;
+      if (str) return `<span class="syn-str">${str}</span>`;
+      if (kw) return `<span class="syn-kw">${kw}</span>`;
+      if (num) return `<span class="syn-num">${num}</span>`;
+      return _m;
+    });
+  }
+
+  function initWorkbench(root: HTMLElement) {
+    let viewMode: "unified" | "split" = "unified";
+    let activeFile: string | "all" = "all";
+    let exportFormat: "markdown" | "json" = "markdown";
+    let comments: DemoComment[] = structuredClone(INITIAL_COMMENTS);
+    let composerTarget: { file: string; side: "old" | "new"; line: number; originalLine: string } | null = null;
+    let draftText = "";
+    let draftTag: CommentTag = "issue";
+    let draftSuggestOpen = false;
+    let draftSuggestion = "";
+
+    const fileListEl = root.querySelector<HTMLElement>("[data-file-list]")!;
+    const canvasEl = root.querySelector<HTMLElement>("[data-diff-canvas]")!;
+    const scorecardPanel = root.querySelector<HTMLElement>("[data-scorecard-panel]")!;
+    const scoreToggleBtn = root.querySelector<HTMLButtonElement>("[data-toggle-scorecard]")!;
+    const exportModal = root.querySelector<HTMLElement>("[data-export-modal]")!;
+    const exportPreview = root.querySelector<HTMLElement>("[data-export-preview]")!;
+    const openCountEl = root.querySelector<HTMLElement>("[data-open-count]")!;
+    const summaryInput = root.querySelector<HTMLInputElement>("[data-summary-input]")!;
+
+    function openComments() {
+      return comments.filter((c) => !c.resolved);
+    }
+
+    function compileContextBlock(file: DemoFile, side: "old" | "new", targetLine: number): string {
+      const allLines = file.hunks.flatMap((h) => h.lines).filter((l) => (side === "new" ? l.newNum : l.oldNum) !== null);
+      const idx = allLines.findIndex((l) => (side === "new" ? l.newNum : l.oldNum) === targetLine);
+      if (idx === -1) return "";
+      const from = Math.max(0, idx - 2);
+      const to = Math.min(allLines.length - 1, idx + 2);
+      const slice = allLines.slice(from, to + 1);
+      const width = Math.max(...slice.map((l) => String(side === "new" ? l.newNum : l.oldNum).length));
+      const formatted = slice
+        .map((l) => {
+          const n = (side === "new" ? l.newNum : l.oldNum) as number;
+          const num = String(n).padStart(width, " ");
+          const marker = l.type === "addition" ? "+" : l.type === "deletion" ? "-" : " ";
+          return n === targetLine ? `  > ${num} | ${marker}${l.content}` : `    ${num} | ${l.content}`;
+        })
+        .join("\n");
+      return `\`\`\`\n${formatted}\n\`\`\``;
+    }
+
+    function compilePromptMarkdown(): string {
+      const open = openComments();
+      const date = new Date().toISOString().slice(0, 10);
+      const title = `## Code Review — feat/token-guard-v2 → main — ${date}`;
+      const DIVIDER = "\n\n---\n\n";
+      const trimmedSummary = summaryInput.value.trim();
+      const summarySection = trimmedSummary ? `## Reviewer summary\n\n${trimmedSummary}${DIVIDER}` : "";
+
+      const byFile = new Map<string, DemoComment[]>();
+      for (const c of open) {
+        const list = byFile.get(c.file) ?? [];
+        list.push(c);
+        byFile.set(c.file, list);
+      }
+
+      const fileMap = new Map(DEMO_FILES.map((f) => [f.path, f]));
+      const sections: string[] = [];
+      for (const filePath of [...byFile.keys()].sort()) {
+        const diffFile = fileMap.get(filePath);
+        const list = (byFile.get(filePath) ?? []).slice().sort((a, b) => a.line - b.line);
+        for (const c of list) {
+          const label = c.side === "old" ? `Old line ${c.line}` : `Line ${c.line}`;
+          const block = diffFile ? compileContextBlock(diffFile, c.side, c.line) : "";
+          let body = `**[${c.tag}]** ${c.text}`;
+          if (c.suggestion) {
+            body += `\n\nSuggested change:\n\`\`\`suggestion\n${c.suggestion.replacement}\n\`\`\``;
+          }
+          sections.push(`### ${filePath} — ${label}\n\n${block}\n\n${body}`);
+        }
+      }
+
+      const body = sections.length > 0 ? sections.join(DIVIDER) + DIVIDER : "";
+      const footer = `## Summary: ${open.length} comment(s) across ${byFile.size} file(s)`;
+      return `${title}${DIVIDER}${summarySection}${body}${footer}`;
+    }
+
+    function renderExportPreview() {
+      if (exportFormat === "markdown") {
+        exportPreview.textContent = compilePromptMarkdown();
+      } else {
+        exportPreview.textContent = JSON.stringify(
+          {
+            ref: "feat/token-guard-v2 -> main",
+            summary: summaryInput.value.trim() || undefined,
+            openComments: openComments().map(({ file, side, line, tag, text, suggestion }) => ({
+              file,
+              side,
+              line,
+              tag,
+              text,
+              ...(suggestion ? { suggestion } : {}),
+            })),
+          },
+          null,
+          2,
+        );
+      }
+    }
+
+    function renderSidebar() {
+      const openCount = openComments().length;
+      openCountEl.textContent = String(openCount);
+
+      const allBtn = `
+        <button type="button" class="wb-file-item ${activeFile === "all" ? "active" : ""}" data-select-file="all">
+          <span class="wb-file-name">All changed files</span>
+          <span class="wb-file-meta">${DEMO_FILES.length}</span>
+        </button>
+      `;
+
+      const rows = DEMO_FILES.map((f) => {
+        const count = comments.filter((c) => c.file === f.path && !c.resolved).length;
+        const shortName = f.path.split("/").pop() ?? f.path;
+        const dirName = f.path.includes("/") ? f.path.slice(0, f.path.lastIndexOf("/")) : "";
+        const flagHtml = f.flags
+          .slice(0, 1)
+          .map((fl) => `<span class="wb-flag wb-flag-${fl.tone}">${escapeHtml(fl.label)}</span>`)
+          .join("");
+        return `
+          <button type="button" class="wb-file-item ${activeFile === f.path ? "active" : ""}" data-select-file="${escapeHtml(f.path)}">
+            <div class="wb-file-main">
+              <span class="wb-file-name">${escapeHtml(shortName)}</span>
+              ${dirName ? `<span class="wb-file-dir">${escapeHtml(dirName)}</span>` : ""}
+            </div>
+            <div class="wb-file-right">
+              ${flagHtml}
+              ${count > 0 ? `<span class="wb-file-cmt">${count}</span>` : ""}
+              <span class="wb-file-delta"><span class="add">+${f.additions}</span> <span class="del">−${f.deletions}</span></span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      fileListEl.innerHTML = allBtn + rows;
+    }
+
+    function renderCommentCard(c: DemoComment): string {
+      const sugHtml = c.suggestion
+        ? `
+          <div class="wb-sug-box">
+            <div class="wb-sug-head">Suggested change</div>
+            <div class="wb-sug-diff">
+              ${c.suggestion.original
+                .split("\n")
+                .map((l) => `<div class="wb-sug-line del"><span>−</span><code>${escapeHtml(l)}</code></div>`)
+                .join("")}
+              ${c.suggestion.replacement
+                .split("\n")
+                .map((l) => `<div class="wb-sug-line add"><span>+</span><code>${escapeHtml(l)}</code></div>`)
+                .join("")}
+            </div>
+          </div>
+        `
+        : "";
+
+      return `
+        <div class="wb-cmt-card ${c.resolved ? "resolved" : ""}" data-comment-id="${escapeHtml(c.id)}">
+          <div class="wb-cmt-head">
+            <span class="wb-cmt-avatar" aria-hidden="true">Y</span>
+            <span class="wb-cmt-author">you</span>
+            <span class="wb-tag wb-tag-${c.tag}">${c.tag}</span>
+            <span class="wb-cmt-loc">${c.side === "old" ? "old " : ""}line ${c.line}</span>
+            <span class="wb-cmt-time">${escapeHtml(c.createdAt)}</span>
+            <div class="wb-cmt-actions">
+              <button type="button" class="wb-cmt-act" data-resolve-id="${escapeHtml(c.id)}">${c.resolved ? "Reopen" : "Resolve"}</button>
+              <button type="button" class="wb-cmt-act danger" data-delete-id="${escapeHtml(c.id)}">Delete</button>
+            </div>
+          </div>
+          <p class="wb-cmt-body">${escapeHtml(c.text)}</p>
+          ${sugHtml}
+        </div>
+      `;
+    }
+
+    function renderComposer(colSpan: number): string {
+      if (!composerTarget) return "";
+      const tags: CommentTag[] = ["issue", "nit", "question", "praise"];
+      return `
+        <tr class="wb-inline-row">
+          <td colspan="${colSpan}">
+            <form class="wb-composer" data-composer-form>
+              <div class="wb-composer-top">
+                <span class="wb-composer-title">
+                  Comment on <code>${escapeHtml(composerTarget.file)}</code> (${composerTarget.side === "old" ? "old " : ""}line ${composerTarget.line})
+                </span>
+                <div class="wb-tag-group" role="group" aria-label="Comment tag">
+                  ${tags
+                    .map(
+                      (t) =>
+                        `<button type="button" class="wb-tag-btn wb-tag-${t} ${draftTag === t ? "active" : ""}" data-pick-tag="${t}">${t}</button>`,
+                    )
+                    .join("")}
+                </div>
+              </div>
+              <textarea
+                class="wb-composer-input"
+                rows="3"
+                placeholder="Write a review comment... (Ctrl+G to suggest a replacement, Ctrl+Enter to save)"
+                data-composer-text
+              >${escapeHtml(draftText)}</textarea>
+              ${
+                draftSuggestOpen
+                  ? `
+                    <div class="wb-suggest-editor">
+                      <div class="wb-suggest-label">Suggested replacement (replaces line ${composerTarget.line})</div>
+                      <textarea class="wb-suggest-input" rows="2" data-composer-suggestion>${escapeHtml(draftSuggestion)}</textarea>
+                    </div>
+                  `
+                  : ""
+              }
+              <div class="wb-composer-foot">
+                <button type="button" class="wb-btn wb-btn-ghost wb-btn-xs" data-toggle-suggest>
+                  ${draftSuggestOpen ? "Remove suggestion" : "+ Suggest edit (Ctrl+G)"}
+                </button>
+                <div class="wb-composer-btns">
+                  <button type="button" class="wb-btn wb-btn-ghost wb-btn-xs" data-cancel-composer>Cancel</button>
+                  <button type="submit" class="wb-btn wb-btn-primary wb-btn-xs">Add comment</button>
+                </div>
+              </div>
+            </form>
+          </td>
+        </tr>
+      `;
+    }
+
+    function commentsFor(file: string, side: "old" | "new", line: number | null): DemoComment[] {
+      if (line === null) return [];
+      return comments.filter((c) => c.file === file && c.side === side && c.line === line);
+    }
+
+    function renderUnifiedTable(file: DemoFile): string {
+      const rows: string[] = [];
+      for (const hunk of file.hunks) {
+        rows.push(`<tr class="wb-hunk-row"><td colspan="4">${escapeHtml(hunk.header)}</td></tr>`);
+        for (const l of hunk.lines) {
+          const side: "old" | "new" = l.type === "deletion" ? "old" : "new";
+          const targetNum = side === "old" ? l.oldNum! : l.newNum!;
+          const rowClass = l.type === "addition" ? "add" : l.type === "deletion" ? "del" : "ctx";
+          const sign = l.type === "addition" ? "+" : l.type === "deletion" ? "−" : " ";
+          const rawEscaped = escapeHtml(l.content);
+
+          rows.push(`
+            <tr class="wb-line ${rowClass}">
+              <td class="wb-num">
+                ${
+                  l.oldNum !== null
+                    ? `<button type="button" class="wb-num-btn" data-open-composer data-file="${escapeHtml(file.path)}" data-side="old" data-line="${l.oldNum}" data-orig="${rawEscaped}" title="Comment on old line ${l.oldNum}">${l.oldNum}</button>`
+                    : ""
+                }
+              </td>
+              <td class="wb-num">
+                ${
+                  l.newNum !== null
+                    ? `<button type="button" class="wb-num-btn" data-open-composer data-file="${escapeHtml(file.path)}" data-side="new" data-line="${l.newNum}" data-orig="${rawEscaped}" title="Comment on line ${l.newNum}">${l.newNum}</button>`
+                    : ""
+                }
+              </td>
+              <td class="wb-sign">${sign}</td>
+              <td class="wb-code">
+                <div class="wb-code-wrap">
+                  <code>${highlightSyntax(l.content, file.lang)}</code>
+                  <button
+                    type="button"
+                    class="wb-add-plus"
+                    data-open-composer
+                    data-file="${escapeHtml(file.path)}"
+                    data-side="${side}"
+                    data-line="${targetNum}"
+                    data-orig="${rawEscaped}"
+                    aria-label="Add comment on line ${targetNum}"
+                  >+</button>
+                </div>
+              </td>
+            </tr>
+          `);
+
+          const matching = [
+            ...(l.type === "deletion" ? commentsFor(file.path, "old", l.oldNum) : []),
+            ...(l.type !== "deletion" ? commentsFor(file.path, "new", l.newNum) : []),
+          ];
+          if (matching.length > 0) {
+            rows.push(`<tr class="wb-inline-row"><td colspan="4">${matching.map(renderCommentCard).join("")}</td></tr>`);
+          }
+          if (
+            composerTarget &&
+            composerTarget.file === file.path &&
+            composerTarget.side === side &&
+            composerTarget.line === targetNum
+          ) {
+            rows.push(renderComposer(4));
+          }
+        }
+      }
+      return `<table class="wb-table wb-table-unified"><tbody>${rows.join("")}</tbody></table>`;
+    }
+
+    function pairLinesForSplit(lines: DiffLine[]): Array<{ left: DiffLine | null; right: DiffLine | null }> {
+      const pairs: Array<{ left: DiffLine | null; right: DiffLine | null }> = [];
+      let i = 0;
+      while (i < lines.length) {
+        const cur = lines[i];
+        if (cur.type === "context") {
+          pairs.push({ left: cur, right: cur });
+          i++;
+          continue;
+        }
+        const dels: DiffLine[] = [];
+        const adds: DiffLine[] = [];
+        while (i < lines.length && lines[i].type === "deletion") dels.push(lines[i++]);
+        while (i < lines.length && lines[i].type === "addition") adds.push(lines[i++]);
+        const maxLen = Math.max(dels.length, adds.length);
+        for (let k = 0; k < maxLen; k++) {
+          pairs.push({ left: dels[k] ?? null, right: adds[k] ?? null });
+        }
+      }
+      return pairs;
+    }
+
+    function renderSplitTable(file: DemoFile): string {
+      const rows: string[] = [];
+      for (const hunk of file.hunks) {
+        rows.push(`<tr class="wb-hunk-row"><td colspan="6">${escapeHtml(hunk.header)}</td></tr>`);
+        for (const pair of pairLinesForSplit(hunk.lines)) {
+          const leftCls = pair.left ? (pair.left.type === "deletion" ? "del" : "ctx") : "empty";
+          const rightCls = pair.right ? (pair.right.type === "addition" ? "add" : "ctx") : "empty";
+
+          const leftNum = pair.left?.oldNum ?? null;
+          const rightNum = pair.right?.newNum ?? null;
+          const leftSign = pair.left ? (pair.left.type === "deletion" ? "−" : " ") : "";
+          const rightSign = pair.right ? (pair.right.type === "addition" ? "+" : " ") : "";
+
+          rows.push(`
+            <tr class="wb-split-row">
+              <td class="wb-num ${leftCls}">
+                ${
+                  leftNum !== null
+                    ? `<button type="button" class="wb-num-btn" data-open-composer data-file="${escapeHtml(file.path)}" data-side="old" data-line="${leftNum}" data-orig="${escapeHtml(pair.left!.content)}" title="Comment on old line ${leftNum}">${leftNum}</button>`
+                    : ""
+                }
+              </td>
+              <td class="wb-sign ${leftCls}">${leftSign}</td>
+              <td class="wb-code ${leftCls} wb-split-left"><div class="wb-split-scroll"><code>${pair.left ? highlightSyntax(pair.left.content, file.lang) : ""}</code></div></td>
+              <td class="wb-num ${rightCls} wb-split-div">
+                ${
+                  rightNum !== null
+                    ? `<button type="button" class="wb-num-btn" data-open-composer data-file="${escapeHtml(file.path)}" data-side="new" data-line="${rightNum}" data-orig="${escapeHtml(pair.right!.content)}" title="Comment on line ${rightNum}">${rightNum}</button>`
+                    : ""
+                }
+              </td>
+              <td class="wb-sign ${rightCls}">${rightSign}</td>
+              <td class="wb-code ${rightCls} wb-split-right">
+                <div class="wb-code-wrap">
+                  <div class="wb-split-scroll"><code>${pair.right ? highlightSyntax(pair.right.content, file.lang) : ""}</code></div>
+                  ${
+                    rightNum !== null
+                      ? `<button type="button" class="wb-add-plus" data-open-composer data-file="${escapeHtml(file.path)}" data-side="new" data-line="${rightNum}" data-orig="${escapeHtml(pair.right!.content)}" aria-label="Add comment on line ${rightNum}">+</button>`
+                      : ""
+                  }
+                </div>
+              </td>
+            </tr>
+          `);
+
+          const leftCmts = pair.left?.type === "deletion" ? commentsFor(file.path, "old", leftNum) : [];
+          const rightCmts = commentsFor(file.path, "new", rightNum);
+          const allCmts = [...leftCmts, ...rightCmts];
+          if (allCmts.length > 0) {
+            rows.push(`<tr class="wb-inline-row"><td colspan="6">${allCmts.map(renderCommentCard).join("")}</td></tr>`);
+          }
+          const composerMatchesLeft =
+            composerTarget && composerTarget.file === file.path && composerTarget.side === "old" && composerTarget.line === leftNum;
+          const composerMatchesRight =
+            composerTarget && composerTarget.file === file.path && composerTarget.side === "new" && composerTarget.line === rightNum;
+          if (composerMatchesLeft || composerMatchesRight) {
+            rows.push(renderComposer(6));
+          }
+        }
+      }
+      return `<table class="wb-table wb-table-split"><colgroup><col style="width:2.6rem"/><col style="width:1.4rem"/><col style="width:50%"/><col style="width:2.6rem"/><col style="width:1.4rem"/><col style="width:50%"/></colgroup><tbody>${rows.join("")}</tbody></table>`;
+    }
+
+    function renderCanvas() {
+      const visibleFiles = activeFile === "all" ? DEMO_FILES : DEMO_FILES.filter((f) => f.path === activeFile);
+      canvasEl.innerHTML = visibleFiles
+        .map((f) => {
+          const flagBadges = f.flags
+            .map((fl) => `<span class="wb-flag wb-flag-${fl.tone}">${escapeHtml(fl.label)}</span>`)
+            .join("");
+          return `
+            <article class="wb-file-card" data-file-path="${escapeHtml(f.path)}">
+              <header class="wb-file-header">
+                <div class="wb-file-title">
+                  <span class="wb-lang-pill">${f.lang.toUpperCase()}</span>
+                  <code class="wb-file-path">${escapeHtml(f.path)}</code>
+                  ${flagBadges}
+                </div>
+                <div class="wb-file-counts">
+                  <span class="add">+${f.additions}</span>
+                  <span class="del">−${f.deletions}</span>
+                </div>
+              </header>
+              <div class="wb-table-scroll">
+                ${viewMode === "split" ? renderSplitTable(f) : renderUnifiedTable(f)}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      if (composerTarget) {
+        const input = canvasEl.querySelector<HTMLTextAreaElement>("[data-composer-text]");
+        input?.focus();
+      }
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderCanvas();
+      if (!exportModal.hidden) renderExportPreview();
+    }
+
+    // Event delegation
+    root.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement;
+
+      const viewBtn = target.closest<HTMLButtonElement>("[data-view-mode]");
+      if (viewBtn) {
+        viewMode = viewBtn.dataset.viewMode as "unified" | "split";
+        for (const b of root.querySelectorAll<HTMLButtonElement>("[data-view-mode]")) {
+          const active = b.dataset.viewMode === viewMode;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        }
+        renderCanvas();
+        return;
+      }
+
+      const fileBtn = target.closest<HTMLButtonElement>("[data-select-file]");
+      if (fileBtn) {
+        activeFile = fileBtn.dataset.selectFile ?? "all";
+        renderAll();
+        return;
+      }
+
+      if (target.closest("[data-toggle-scorecard]")) {
+        const nextHidden = !scorecardPanel.hidden;
+        scorecardPanel.hidden = nextHidden;
+        scoreToggleBtn.setAttribute("aria-expanded", String(!nextHidden));
+        return;
+      }
+      if (target.closest("[data-close-scorecard]")) {
+        scorecardPanel.hidden = true;
+        scoreToggleBtn.setAttribute("aria-expanded", "false");
+        return;
+      }
+
+      if (target.closest("[data-open-export]")) {
+        exportModal.hidden = false;
+        renderExportPreview();
+        return;
+      }
+      if (target.closest("[data-close-export]") || target === exportModal) {
+        exportModal.hidden = true;
+        return;
+      }
+
+      const fmtBtn = target.closest<HTMLButtonElement>("[data-export-format]");
+      if (fmtBtn) {
+        exportFormat = fmtBtn.dataset.exportFormat as "markdown" | "json";
+        for (const b of root.querySelectorAll<HTMLButtonElement>("[data-export-format]")) {
+          b.classList.toggle("active", b.dataset.exportFormat === exportFormat);
+        }
+        renderExportPreview();
+        return;
+      }
+
+      if (target.closest("[data-copy-prompt]")) {
+        const label = root.querySelector("[data-copy-prompt-label]");
+        void navigator.clipboard?.writeText(exportPreview.textContent ?? "").then(() => {
+          if (label) {
+            label.textContent = "Copied!";
+            setTimeout(() => (label.textContent = "Copy Prompt"), 1500);
+          }
+        });
+        return;
+      }
+
+      if (target.closest("[data-reset-demo]")) {
+        comments = structuredClone(INITIAL_COMMENTS);
+        composerTarget = null;
+        renderAll();
+        return;
+      }
+
+      const openCompBtn = target.closest<HTMLButtonElement>("[data-open-composer]");
+      if (openCompBtn) {
+        composerTarget = {
+          file: openCompBtn.dataset.file!,
+          side: (openCompBtn.dataset.side as "old" | "new") ?? "new",
+          line: Number(openCompBtn.dataset.line),
+          originalLine: openCompBtn.dataset.orig ?? "",
+        };
+        draftText = "";
+        draftTag = "issue";
+        draftSuggestOpen = false;
+        draftSuggestion = composerTarget.originalLine;
+        renderCanvas();
+        return;
+      }
+
+      const tagBtn = target.closest<HTMLButtonElement>("[data-pick-tag]");
+      if (tagBtn) {
+        draftTag = tagBtn.dataset.pickTag as CommentTag;
+        renderCanvas();
+        return;
+      }
+
+      if (target.closest("[data-toggle-suggest]")) {
+        draftSuggestOpen = !draftSuggestOpen;
+        if (draftSuggestOpen && !draftSuggestion && composerTarget) {
+          draftSuggestion = composerTarget.originalLine;
+        }
+        renderCanvas();
+        return;
+      }
+
+      if (target.closest("[data-cancel-composer]")) {
+        composerTarget = null;
+        renderCanvas();
+        return;
+      }
+
+      const resolveBtn = target.closest<HTMLButtonElement>("[data-resolve-id]");
+      if (resolveBtn) {
+        const id = resolveBtn.dataset.resolveId;
+        comments = comments.map((c) => (c.id === id ? { ...c, resolved: !c.resolved } : c));
+        renderAll();
+        return;
+      }
+
+      const deleteBtn = target.closest<HTMLButtonElement>("[data-delete-id]");
+      if (deleteBtn) {
+        const id = deleteBtn.dataset.deleteId;
+        comments = comments.filter((c) => c.id !== id);
+        renderAll();
+        return;
+      }
+    });
+
+    root.addEventListener("input", (e) => {
+      const target = e.target as HTMLElement;
+      if (target.matches("[data-composer-text]")) {
+        draftText = (target as HTMLTextAreaElement).value;
+      } else if (target.matches("[data-composer-suggestion]")) {
+        draftSuggestion = (target as HTMLTextAreaElement).value;
+      } else if (target.matches("[data-summary-input]")) {
+        renderExportPreview();
+      }
+    });
+
+    root.addEventListener("keydown", (e) => {
+      const target = e.target as HTMLElement;
+      if (target.matches("[data-composer-text], [data-composer-suggestion]")) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "g") {
+          e.preventDefault();
+          draftSuggestOpen = true;
+          if (!draftSuggestion && composerTarget) draftSuggestion = composerTarget.originalLine;
+          renderCanvas();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          root.querySelector<HTMLFormElement>("[data-composer-form]")?.requestSubmit();
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          composerTarget = null;
+          renderCanvas();
+        }
+      } else if (e.key === "Escape" && !exportModal.hidden) {
+        exportModal.hidden = true;
+      }
+    });
+
+    root.addEventListener("submit", (e) => {
+      const form = (e.target as HTMLElement).closest("[data-composer-form]");
+      if (!form || !composerTarget) return;
+      e.preventDefault();
+      const body = draftText.trim();
+      if (!body && !draftSuggestOpen) return;
+      comments.push({
+        id: `c-${Date.now()}`,
+        file: composerTarget.file,
+        side: composerTarget.side,
+        line: composerTarget.line,
+        tag: draftTag,
+        text: body || "Suggested replacement:",
+        ...(draftSuggestOpen && draftSuggestion.trim() !== ""
+          ? { suggestion: { original: composerTarget.originalLine, replacement: draftSuggestion } }
+          : {}),
+        resolved: false,
+        createdAt: "just now",
+      });
+      composerTarget = null;
+      draftText = "";
+      draftSuggestOpen = false;
+      renderAll();
+    });
+
+    renderAll();
+  }
+
+  for (const el of document.querySelectorAll<HTMLElement>("[data-workbench]")) {
+    initWorkbench(el);
+  }
+</script>
+
+<style is:global>
+  .wb-shell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 28px 80px -24px rgba(0, 0, 0, 0.72);
+    display: flex;
+    flex-direction: column;
+  }
+  .wb-standalone {
+    min-height: 76vh;
+  }
+
+  /* Toolbar */
+  .wb-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.7rem 1rem;
+    background: #0d0e12;
+    border-bottom: 1px solid var(--border);
+  }
+  :root[data-theme="light"] .wb-topbar {
+    background: var(--surface-2);
+  }
+  .wb-branch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--ff-mono);
+    font-size: 0.8rem;
+    min-width: 0;
+  }
+  .wb-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    flex: none;
+  }
+  .wb-repo {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .wb-sep {
+    color: var(--dim);
+  }
+  .wb-ref {
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 0.14rem 0.48rem;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wb-badge-demo {
+    font-family: var(--ff-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    padding: 0.14rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .wb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .wb-stats {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--ff-mono);
+    font-size: 0.76rem;
+    padding-right: 0.35rem;
+  }
+  .wb-stat-files {
+    color: var(--dim);
+  }
+  .wb-stat-add {
+    color: var(--add-text);
+  }
+  .wb-stat-del {
+    color: var(--del-text);
+  }
+
+  .wb-seg {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+  }
+  .wb-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--ff-mono);
+    font-size: 0.74rem;
+    padding: 0.3rem 0.62rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+  .wb-seg-btn.active {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .wb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--ff-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.38rem 0.72rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  }
+  .wb-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .wb-btn:active {
+    transform: translateY(0) scale(0.985);
+  }
+  .wb-btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+  .wb-btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  .wb-btn-ghost {
+    background: transparent;
+    color: var(--muted);
+  }
+  .wb-btn-ghost:hover {
+    color: var(--text);
+  }
+  .wb-btn-xs {
+    padding: 0.28rem 0.6rem;
+    font-size: 0.74rem;
+  }
+
+  .wb-risk-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .wb-risk-high {
+    background: var(--del-text);
+  }
+  .wb-score-pill {
+    font-family: var(--ff-mono);
+    font-size: 0.65rem;
+    padding: 0.08rem 0.38rem;
+    border-radius: 4px;
+    background: var(--del-bg);
+    color: var(--del-text);
+  }
+  .wb-comment-count {
+    font-family: var(--ff-mono);
+    font-size: 0.7rem;
+    padding: 0.05rem 0.38rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.22);
+    color: inherit;
+  }
+
+  /* Scorecard drawer */
+  .wb-scorecard {
+    background: #0d0e13;
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.2rem;
+    animation: wb-drawer-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes wb-drawer-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+  :root[data-theme="light"] .wb-scorecard {
+    background: var(--surface-2);
+  }
+  .wb-scorecard-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+  }
+  .wb-sc-eyebrow {
+    display: block;
+    font-family: var(--ff-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+  }
+  .wb-scorecard-head h3 {
+    font-size: 0.96rem;
+    font-weight: 600;
+    margin: 0;
+  }
+  .wb-close-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.78rem;
+  }
+  .wb-close-sm:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .wb-sc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .wb-sc-row {
+    display: grid;
+    grid-template-columns: 4.5rem 6.5rem 1fr;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.8rem;
+  }
+  .wb-band {
+    font-family: var(--ff-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: center;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+  }
+  .wb-band-low {
+    background: var(--add-bg);
+    color: var(--add-text);
+  }
+  .wb-band-medium {
+    background: var(--mod-badge-bg);
+    color: var(--mod-badge-text);
+  }
+  .wb-band-high {
+    background: var(--del-bg);
+    color: var(--del-text);
+  }
+  .wb-sc-label {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .wb-sc-why {
+    color: var(--muted);
+    font-size: 0.77rem;
+  }
+  .wb-sc-why code {
+    color: var(--text);
+    background: var(--surface-2);
+    padding: 0.05rem 0.3rem;
+    border-radius: 4px;
+  }
+
+  /* Body split */
+  .wb-body {
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr);
+    min-height: 480px;
+  }
+  .wb-sidebar {
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 0.6rem;
+    gap: 0.75rem;
+  }
+  .wb-sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.4rem;
+    font-family: var(--ff-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    color: var(--dim);
+  }
+  .wb-hint-key {
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+  .wb-file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .wb-file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 0.45rem 0.55rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: var(--ff-mono);
+    font-size: 0.75rem;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .wb-file-item:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .wb-file-item.active {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .wb-file-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .wb-file-name {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wb-file-dir {
+    font-size: 0.66rem;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wb-file-right {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: none;
+  }
+  .wb-file-meta {
+    font-size: 0.7rem;
+    color: var(--dim);
+    background: var(--surface-2);
+    padding: 0.08rem 0.4rem;
+    border-radius: 999px;
+  }
+  .wb-file-cmt {
+    font-size: 0.66rem;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    padding: 0.02rem 0.36rem;
+    border-radius: 999px;
+  }
+  .wb-file-delta {
+    font-size: 0.68rem;
+  }
+  .wb-file-delta .add { color: var(--add-text); }
+  .wb-file-delta .del { color: var(--del-text); }
+
+  .wb-flag {
+    font-family: var(--ff-mono);
+    font-size: 0.64rem;
+    padding: 0.08rem 0.4rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .wb-flag-high {
+    background: var(--del-bg);
+    color: var(--del-text);
+  }
+  .wb-flag-medium {
+    background: var(--mod-badge-bg);
+    color: var(--mod-badge-text);
+  }
+  .wb-flag-low {
+    background: var(--add-bg);
+    color: var(--add-text);
+  }
+
+  .wb-sidebar-foot {
+    margin-top: auto;
+    padding: 0.7rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .wb-tip-title {
+    font-family: var(--ff-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .wb-tip-list {
+    margin: 0;
+    padding-left: 1.05rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .wb-tip-list code {
+    color: var(--accent);
+    background: var(--surface-2);
+    padding: 0.05rem 0.28rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+  }
+
+  /* Diff Canvas */
+  .wb-canvas {
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    max-height: 680px;
+    overflow: auto;
+    background: var(--bg);
+  }
+  .wb-standalone .wb-canvas {
+    max-height: none;
+  }
+  .wb-file-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .wb-file-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.85rem;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .wb-file-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .wb-lang-pill {
+    font-family: var(--ff-mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    padding: 0.1rem 0.38rem;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .wb-file-path {
+    font-family: var(--ff-mono);
+    font-size: 0.8rem;
+    color: var(--text);
+  }
+  .wb-file-counts {
+    font-family: var(--ff-mono);
+    font-size: 0.76rem;
+    display: flex;
+    gap: 0.45rem;
+    flex: none;
+  }
+  .wb-file-counts .add { color: var(--add-text); }
+  .wb-file-counts .del { color: var(--del-text); }
+
+  .wb-table-scroll {
+    overflow-x: auto;
+  }
+  .wb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--ff-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .wb-hunk-row td {
+    background: color-mix(in srgb, var(--surface-2) 70%, var(--bg));
+    color: var(--dim);
+    padding: 0.28rem 0.8rem;
+    font-size: 0.74rem;
+    border-top: 1px solid var(--divider);
+    border-bottom: 1px solid var(--divider);
+  }
+  .wb-num {
+    width: 2.6rem;
+    min-width: 2.6rem;
+    text-align: right;
+    padding: 0;
+    border-right: 1px solid var(--divider);
+    user-select: none;
+    vertical-align: top;
+  }
+  .wb-num-btn {
+    display: block;
+    width: 100%;
+    padding: 0 0.5rem;
+    border: none;
+    background: transparent;
+    color: var(--dim);
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    text-align: right;
+    cursor: pointer;
+  }
+  .wb-num-btn:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .wb-sign {
+    width: 1.4rem;
+    min-width: 1.4rem;
+    text-align: center;
+    user-select: none;
+    color: var(--dim);
+  }
+  .wb-code {
+    padding: 0 0.75rem 0 0.25rem;
+    white-space: pre;
+    color: var(--text);
+  }
+  .wb-code-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .wb-add-plus {
+    opacity: 0;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--accent);
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    font-family: var(--ff-mono);
+    font-size: 0.78rem;
+    line-height: 1;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+    transition: opacity 0.1s;
+  }
+  .wb-line:hover .wb-add-plus,
+  .wb-split-row:hover .wb-add-plus,
+  .wb-add-plus:focus-visible {
+    opacity: 1;
+  }
+
+  .wb-line.add,
+  .wb-table-split td.add {
+    background: var(--add-bg);
+  }
+  .wb-line.add .wb-num,
+  .wb-table-split td.wb-num.add {
+    background: var(--add-gutter);
+  }
+  .wb-line.add .wb-num-btn,
+  .wb-line.add .wb-sign,
+  .wb-table-split td.add .wb-num-btn,
+  .wb-table-split td.add.wb-sign {
+    color: var(--add-text);
+  }
+  .wb-line.del,
+  .wb-table-split td.del {
+    background: var(--del-bg);
+  }
+  .wb-line.del .wb-num,
+  .wb-table-split td.wb-num.del {
+    background: var(--del-gutter);
+  }
+  .wb-line.del .wb-num-btn,
+  .wb-line.del .wb-sign,
+  .wb-table-split td.del .wb-num-btn,
+  .wb-table-split td.del.wb-sign {
+    color: var(--del-text);
+  }
+  .wb-table-split {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .wb-table-split td.empty {
+    background: color-mix(in srgb, var(--surface-2) 35%, transparent);
+  }
+  .wb-split-left,
+  .wb-split-right {
+    overflow: hidden;
+  }
+  .wb-split-scroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-width: 0;
+    flex: 1;
+  }
+  .wb-split-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .wb-split-div {
+    border-left: 1px solid var(--border);
+  }
+
+  /* Syntax colors */
+  .syn-kw { color: #fb7185; }
+  .syn-str { color: #34d399; }
+  .syn-num { color: #fbbf24; }
+  .syn-cmt { color: #64748b; font-style: italic; }
+
+  /* Inline Comments & Composer */
+  .wb-inline-row td {
+    background: var(--bg);
+    padding: 0.45rem 0.85rem;
+    border-top: 1px solid var(--divider);
+    border-bottom: 1px solid var(--divider);
+  }
+  .wb-cmt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    font-family: var(--ff-sans);
+    margin-bottom: 0.4rem;
+    animation: wb-slide-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    transition: opacity 0.22s ease, border-color 0.22s ease;
+  }
+  @keyframes wb-slide-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  .wb-cmt-card:last-child {
+    margin-bottom: 0;
+  }
+  .wb-cmt-card.resolved {
+    opacity: 0.58;
+    border-left-color: var(--dim);
+  }
+  .wb-cmt-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.78rem;
+  }
+  .wb-cmt-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 20%, var(--surface-2));
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    display: inline-grid;
+    place-items: center;
+    font-family: var(--ff-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+  }
+  .wb-cmt-author {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .wb-tag {
+    font-family: var(--ff-mono);
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.08rem 0.4rem;
+    border-radius: 4px;
+  }
+  .wb-tag-issue { background: var(--del-bg); color: var(--del-text); }
+  .wb-tag-nit { background: var(--mod-badge-bg); color: var(--mod-badge-text); }
+  .wb-tag-question { background: var(--surface-2); color: var(--muted); }
+  .wb-tag-praise { background: var(--add-bg); color: var(--add-text); }
+  .wb-cmt-loc,
+  .wb-cmt-time {
+    font-family: var(--ff-mono);
+    font-size: 0.7rem;
+    color: var(--dim);
+  }
+  .wb-cmt-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .wb-cmt-act {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-family: var(--ff-mono);
+    font-size: 0.72rem;
+    cursor: pointer;
+    padding: 0;
+  }
+  .wb-cmt-act.danger {
+    color: var(--del-text);
+  }
+  .wb-cmt-body {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wb-sug-box {
+    margin-top: 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    font-family: var(--ff-mono);
+    font-size: 0.76rem;
+  }
+  .wb-sug-head {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.25rem 0.6rem;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+  .wb-sug-line {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.14rem 0.6rem;
+    white-space: pre-wrap;
+  }
+  .wb-sug-line.del {
+    background: var(--del-bg);
+    color: var(--del-text);
+  }
+  .wb-sug-line.add {
+    background: var(--add-bg);
+    color: var(--add-text);
+  }
+
+  /* Composer */
+  .wb-composer {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-family: var(--ff-sans);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    animation: wb-slide-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .wb-composer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .wb-composer-title {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .wb-composer-title code {
+    color: var(--text);
+  }
+  .wb-tag-group {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .wb-tag-btn {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.14rem 0.45rem;
+    font-family: var(--ff-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0.65;
+  }
+  .wb-tag-btn.active {
+    opacity: 1;
+    border-color: currentColor;
+  }
+  .wb-composer-input,
+  .wb-suggest-input {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.55rem 0.7rem;
+    font-family: var(--ff-sans);
+    font-size: 0.84rem;
+    resize: vertical;
+  }
+  .wb-suggest-input {
+    font-family: var(--ff-mono);
+    font-size: 0.78rem;
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  }
+  .wb-suggest-label {
+    font-family: var(--ff-mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+  .wb-composer-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .wb-composer-btns {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  /* Export Modal */
+  .wb-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(5, 6, 8, 0.78);
+    backdrop-filter: blur(8px);
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    animation: wb-fade-in 0.2s ease both;
+  }
+  .wb-modal-backdrop[hidden] {
+    display: none;
+  }
+  .wb-modal {
+    width: min(820px, 100%);
+    max-height: 86vh;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.75);
+    animation: wb-modal-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes wb-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes wb-modal-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.975); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wb-scorecard, .wb-cmt-card, .wb-composer, .wb-modal-backdrop, .wb-modal {
+      animation: none;
+    }
+  }
+  .wb-modal-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1.15rem;
+    background: #0d0e12;
+    border-bottom: 1px solid var(--border);
+  }
+  :root[data-theme="light"] .wb-modal-head {
+    background: var(--surface-2);
+  }
+  .wb-modal-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .wb-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .wb-modal-summary {
+    padding: 0.75rem 1.15rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .wb-summary-label {
+    font-family: var(--ff-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .wb-summary-input {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.45rem 0.65rem;
+    font-family: var(--ff-sans);
+    font-size: 0.84rem;
+  }
+  .wb-export-pre {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    overflow: auto;
+    font-family: var(--ff-mono);
+    font-size: 0.79rem;
+    line-height: 1.65;
+    color: var(--text);
+    background: var(--bg);
+    white-space: pre-wrap;
+  }
+
+  @media (max-width: 900px) {
+    .wb-body {
+      grid-template-columns: 1fr;
+    }
+    .wb-sidebar {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .wb-sidebar-foot {
+      display: none;
+    }
+    .wb-sc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

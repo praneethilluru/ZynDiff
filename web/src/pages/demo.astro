@@ -1,0 +1,74 @@
+---
+import Landing from "../layouts/Landing.astro";
+import DiffWorkbench from "../components/DiffWorkbench.astro";
+---
+
+<Landing
+  title="ZynDiff Live Demo — Interactive Git Diff Review Workbench"
+  description="Interactive client-side demo of ZynDiff: toggle Split vs Unified diff, click line numbers to leave comments and Ctrl+G suggested edits, inspect the deterministic Risk Scorecard, and export structured Markdown prompts."
+>
+  <section class="demo-page wrap">
+    <div class="demo-header">
+      <div>
+        <span class="eyebrow">LIVE INTERACTIVE DEMO · NO LOCAL GIT SERVER REQUIRED</span>
+        <h1>ZynDiff Review Workbench</h1>
+        <p>
+          Toggle <strong>Unified / Split</strong> view, click any <strong>line number</strong> to add an
+          inline comment or <code>Ctrl+G</code> suggested edit, inspect the deterministic <strong>Risk Scorecard</strong>,
+          and export your compiled Markdown prompt in real time.
+        </p>
+      </div>
+      <div class="demo-actions">
+        <a class="btn btn-ghost btn-sm" href="/">← Back to overview</a>
+        <a class="btn btn-primary btn-sm" href="/getting-started/installation/">Install CLI</a>
+      </div>
+    </div>
+
+    <DiffWorkbench standalone />
+  </section>
+</Landing>
+
+<style>
+  .demo-page {
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+  }
+  .demo-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .eyebrow {
+    display: block;
+    font-family: var(--ff-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 0.35rem;
+  }
+  .demo-header h1 {
+    font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+    margin-bottom: 0.5rem;
+  }
+  .demo-header p {
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .demo-header code {
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.08rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+  .demo-actions {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+</style>

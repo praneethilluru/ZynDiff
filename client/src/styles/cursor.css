@@ -1,0 +1,29 @@
+/* keyboard line cursor: a bar on the gutter edge plus a faint tint. the bar is --cursor (3:1+
+   against every row background in both themes); the tint is decoration only. */
+
+:root {
+  --cursor-tint: color-mix(in srgb, var(--cursor) 16%, transparent);
+}
+
+.diff-table .cursor-row > td,
+.split-line.cursor-row > * {
+  background-image: linear-gradient(var(--cursor-tint), var(--cursor-tint));
+}
+.diff-table .cursor-row > td:first-child,
+.split-line.cursor-row > .split-gutter {
+  box-shadow: inset 3px 0 0 var(--cursor);
+}
+.cursor-row .lineno {
+  font-weight: 600;
+}
+
+/* parked on a file with no lines to rest on (collapsed, gated, binary) */
+[data-cursor-file] > [data-file-header] {
+  background-image: linear-gradient(var(--cursor-tint), var(--cursor-tint));
+  box-shadow: inset 3px 0 0 var(--cursor);
+}
+
+/* the comment the keyboard comment keys (e dd R yy) act on */
+.comment-card.key-focus {
+  box-shadow: inset 3px 0 0 var(--cursor);
+}

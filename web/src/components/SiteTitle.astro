@@ -1,0 +1,25 @@
+---
+import Mark from "./Mark.astro";
+---
+
+<a href="/" class="site-brand" aria-label="ZynDiff home">
+  <Mark size={24} />
+  <span>ZynDiff</span>
+</a>
+
+<style>
+  .site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+    font-family: var(--ff-mono, "JetBrains Mono", monospace);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+  }
+  .site-brand :global(svg) {
+    flex: none;
+  }
+</style>

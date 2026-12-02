@@ -1,0 +1,10 @@
+{
+  "name": "zyndiff-review",
+  "version": "0.1.1",
+  "description": "Review local Git changes in zyndiff and return structured feedback to Claude Code.",
+  "author": {
+    "name": "Praneeth Reddy Illuru"
+  },
+  "homepage": "https://zyndiff.dev",
+  "repository": "https://github.com/praneethilluru/ZynDiff"
+}
